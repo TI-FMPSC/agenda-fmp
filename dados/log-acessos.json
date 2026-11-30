@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:00:07.039Z",
+  "updatedAt": "2026-11-30T14:00:38.575Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11089,6 +11089,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 112 · Papel Toalha avulso · quantidade 16 · saldo 605"
+    },
+    {
+      "id": "f529b393-e8eb-4670-9f59-bee708788444",
+      "timestamp": "2026-11-30T14:00:36.601Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 110 · Papel Higiênico · quantidade 8 · saldo 218"
     }
   ]
 }
