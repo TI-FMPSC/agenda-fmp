@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-11-27T21:36:49.109Z",
+  "updatedAt": "2026-11-30T17:48:20.147Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -11311,6 +11311,21 @@
       "allDay": false,
       "responsible": ".",
       "purpose": "CURSO MARKETING DIGITAL(COPER)",
+      "startTime": "13:00",
+      "endTime": "17:00",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "621901a2-6d03-4488-b4fa-61bc26aa104d",
+      "spaceCategory": "lab",
+      "resourceId": "auditorio",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "Deisi Cord",
+      "purpose": "Encerramento Maturidade",
       "startTime": "13:00",
       "endTime": "17:00",
       "status": "confirmed",
