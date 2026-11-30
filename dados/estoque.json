@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:12:45.500Z",
-    "updatedAt": "2026-11-30T14:12:45.500Z",
+    "lastSync": "2026-11-30T14:13:06.508Z",
+    "updatedAt": "2026-11-30T14:13:06.508Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2566,7 +2566,7 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 20,
-      "currentStock": 34,
+      "currentStock": 33,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
@@ -8326,6 +8326,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:12:44.579Z"
+    },
+    {
+      "id": "id_zupyt93zmx3clj3l",
+      "materialId": "id_3iirvjowmtd4j83v",
+      "type": "saida",
+      "date": "2026-11-19",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 34,
+      "newStock": 33,
+      "effect": -1,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:13:05.649Z"
     }
   ],
   "users": [],
