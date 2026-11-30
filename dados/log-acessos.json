@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:16:23.926Z",
+  "updatedAt": "2026-11-30T14:16:51.109Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11161,6 +11161,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 7 · Água Sanitaria · quantidade 2 · saldo 26"
+    },
+    {
+      "id": "132ed4de-b27c-4900-b6a2-b3d066e20419",
+      "timestamp": "2026-11-30T14:16:50.360Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 135 · Sabonete Líquido Grande · quantidade 1 · saldo 12"
     }
   ]
 }
