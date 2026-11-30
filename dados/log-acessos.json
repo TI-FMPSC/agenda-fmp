@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:12:12.250Z",
+  "updatedAt": "2026-11-30T14:15:08.147Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11134,6 +11134,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 10 · Alcool Etílico Hidratado 92,8% · quantidade 2 · saldo 60"
+    },
+    {
+      "id": "824297cd-15d5-4749-b77a-a5dfed477da7",
+      "timestamp": "2026-11-30T14:15:07.257Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 96 · Luva Látex P · quantidade 4 · saldo 57"
     }
   ]
 }
