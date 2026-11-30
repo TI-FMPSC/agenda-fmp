@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T13:43:48.702Z",
-    "updatedAt": "2026-11-30T13:43:48.702Z",
+    "lastSync": "2026-11-30T13:49:29.668Z",
+    "updatedAt": "2026-11-30T13:49:29.668Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1936,14 +1936,14 @@
       "supplierId": "id_g6197bf2mwkln8zu",
       "locationId": "id_7t187xi9mumny3mz",
       "minStock": 200,
-      "currentStock": 676,
+      "currentStock": 652,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "50 CAIXAS COM  8 UNIDADES CADA. tOTAL DE FOLHAS POR CAIXA: 2MIL / TOTAL PEDIDO: 16000 FOLHAS",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_lim_033",
@@ -8054,6 +8054,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T13:43:45.506Z"
+    },
+    {
+      "id": "id_v8jx62nemx3br5qj",
+      "materialId": "mat_lim_032",
+      "type": "saida",
+      "date": "2026-11-16",
+      "quantity": 24,
+      "unitCost": 0,
+      "previousStock": 676,
+      "newStock": 652,
+      "effect": -24,
+      "sector": "Carlos",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T13:49:28.651Z"
     }
   ],
   "users": [],
