@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:26:16.805Z",
+  "updatedAt": "2026-11-30T14:26:43.973Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11188,6 +11188,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 108 · Panos de Chão · quantidade 2 · saldo 33"
+    },
+    {
+      "id": "8273962e-918e-4a88-9469-cf832bb06a1b",
+      "timestamp": "2026-11-30T14:26:37.793Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 107 · Esponja · quantidade 3 · saldo 42"
     }
   ]
 }
