@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:04:31.825Z",
+  "updatedAt": "2026-11-30T14:06:09.537Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11107,6 +11107,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 10 · Alcool Etílico Hidratado 92,8% · quantidade 2 · saldo 62"
+    },
+    {
+      "id": "71270f4b-745b-4e0a-94cb-4477f97789fb",
+      "timestamp": "2026-11-30T14:06:08.656Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 89 · Limpa Vidros com alcool e válvula · quantidade 2 · saldo 49"
     }
   ]
 }
