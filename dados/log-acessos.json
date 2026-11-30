@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T13:27:20.242Z",
+  "updatedAt": "2026-11-30T13:38:12.529Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11017,6 +11017,15 @@
       "action": "Login realizado",
       "module": "Acesso",
       "details": "Entrada na área administrativa"
+    },
+    {
+      "id": "6db0c67a-242e-495b-a7b4-3978955d0121",
+      "timestamp": "2026-11-30T13:38:11.367Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Ajuste · 122 · PÓ DE CAFÉ · quantidade 6 · saldo 6"
     }
   ]
 }
