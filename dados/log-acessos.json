@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:28:16.919Z",
+  "updatedAt": "2026-11-30T17:45:03.133Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11215,6 +11215,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 136 · Sacos de Lixo · quantidade 1 · saldo 17"
+    },
+    {
+      "id": "77b12ec8-5574-4879-a08b-4d99fd56c3e2",
+      "timestamp": "2026-11-30T17:45:02.306Z",
+      "username": "deborabombazaro",
+      "name": "Débora Bombazaro",
+      "action": "Login realizado",
+      "module": "Acesso",
+      "details": "Entrada na área administrativa"
     }
   ]
 }
