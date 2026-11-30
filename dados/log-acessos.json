@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:11:44.992Z",
+  "updatedAt": "2026-11-30T14:12:12.250Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11125,6 +11125,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 141 · Saponáceo Cremoso · quantidade 2 · saldo 47"
+    },
+    {
+      "id": "5833fd6d-a452-469f-9dd5-a9c496bf4bf7",
+      "timestamp": "2026-11-30T14:12:11.742Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 10 · Alcool Etílico Hidratado 92,8% · quantidade 2 · saldo 60"
     }
   ]
 }
