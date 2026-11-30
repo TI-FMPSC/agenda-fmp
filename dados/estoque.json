@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:26:18.142Z",
-    "updatedAt": "2026-11-30T14:26:18.142Z",
+    "lastSync": "2026-11-30T14:26:43.432Z",
+    "updatedAt": "2026-11-30T14:26:43.432Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1882,14 +1882,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 30,
-      "currentStock": 45,
+      "currentStock": 42,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Tamanho/apresentação: Pacote com 3 | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-17"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_lim_028",
@@ -8486,6 +8486,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:26:12.472Z"
+    },
+    {
+      "id": "id_u0vy1tpymx3d2xnf",
+      "materialId": "mat_lim_027",
+      "type": "saida",
+      "date": "2026-11-25",
+      "quantity": 3,
+      "unitCost": 0,
+      "previousStock": 45,
+      "newStock": 42,
+      "effect": -3,
+      "sector": "",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:26:37.659Z"
     }
   ],
   "users": [],
