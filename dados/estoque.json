@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:27:11.445Z",
-    "updatedAt": "2026-11-30T14:27:11.445Z",
+    "lastSync": "2026-11-30T14:28:17.123Z",
+    "updatedAt": "2026-11-30T14:28:17.123Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1684,14 +1684,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 18,
+      "currentStock": 17,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 100 litros | Tamanho/apresentação: 100 UNIDADES CADA",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_lim_016",
@@ -8518,6 +8518,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:27:06.999Z"
+    },
+    {
+      "id": "id_ql5be0b0mx3d51mq",
+      "materialId": "mat_lim_015",
+      "type": "saida",
+      "date": "2026-11-30",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 18,
+      "newStock": 17,
+      "effect": -1,
+      "sector": "Adri",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:28:16.130Z"
     }
   ],
   "users": [],
