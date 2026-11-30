@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T13:38:12.529Z",
+  "updatedAt": "2026-11-30T13:43:47.996Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11026,6 +11026,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Ajuste · 122 · PÓ DE CAFÉ · quantidade 6 · saldo 6"
+    },
+    {
+      "id": "f5bacba7-2371-4481-a049-e08dc1062d0b",
+      "timestamp": "2026-11-30T13:43:45.641Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 110 · Papel Higiênico · quantidade 24 · saldo 258"
     }
   ]
 }
