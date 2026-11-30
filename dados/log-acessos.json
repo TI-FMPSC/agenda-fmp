@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:26:43.973Z",
+  "updatedAt": "2026-11-30T14:27:09.679Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11197,6 +11197,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 107 · Esponja · quantidade 3 · saldo 42"
+    },
+    {
+      "id": "2c3054bd-400d-47fd-9f7a-60b5d791c0c7",
+      "timestamp": "2026-11-30T14:27:07.150Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 133 · Sabão em Pó · quantidade 1 · saldo 21"
     }
   ]
 }
