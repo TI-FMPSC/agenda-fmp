@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T13:38:12.134Z",
-    "updatedAt": "2026-11-30T13:38:12.134Z",
+    "lastSync": "2026-11-30T13:43:48.702Z",
+    "updatedAt": "2026-11-30T13:43:48.702Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1918,14 +1918,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 270,
-      "currentStock": 282,
+      "currentStock": 258,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "432 UNIDADES ROLÃO",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-11"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_lim_032",
@@ -8038,6 +8038,22 @@
       "notes": "Ajuste. Não anotam",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T13:38:11.226Z"
+    },
+    {
+      "id": "id_borj52vimx3bjsyq",
+      "materialId": "mat_lim_029",
+      "type": "saida",
+      "date": "2026-11-11",
+      "quantity": 24,
+      "unitCost": 0,
+      "previousStock": 282,
+      "newStock": 258,
+      "effect": -24,
+      "sector": "Luana K",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T13:43:45.506Z"
     }
   ],
   "users": [],
