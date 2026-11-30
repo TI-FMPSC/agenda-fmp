@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T13:49:29.668Z",
-    "updatedAt": "2026-11-30T13:49:29.668Z",
+    "lastSync": "2026-11-30T13:51:56.818Z",
+    "updatedAt": "2026-11-30T13:51:56.818Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1918,7 +1918,7 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 270,
-      "currentStock": 258,
+      "currentStock": 250,
       "avgCost": "",
       "status": "active",
       "barcode": "",
@@ -8070,6 +8070,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T13:49:28.651Z"
+    },
+    {
+      "id": "id_27k2465xmx3bu995",
+      "materialId": "mat_lim_029",
+      "type": "saida",
+      "date": "2026-11-16",
+      "quantity": 8,
+      "unitCost": 0,
+      "previousStock": 258,
+      "newStock": 250,
+      "effect": -8,
+      "sector": "Viviane",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T13:51:53.177Z"
     }
   ],
   "users": [],
