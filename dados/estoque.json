@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:06:09.738Z",
-    "updatedAt": "2026-11-30T14:06:09.738Z",
+    "lastSync": "2026-11-30T14:11:12.702Z",
+    "updatedAt": "2026-11-30T14:11:12.702Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2566,14 +2566,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 20,
-      "currentStock": 36,
+      "currentStock": 34,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "Recebidos em 28/08 36 unidades de 5 litros cada. Marca: Sebold",
       "expirationDate": "",
       "createdAt": "2026-08-28",
-      "updatedAt": "2026-11-17"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "id_oyljvzfjmufp465n",
@@ -8262,6 +8262,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:06:08.513Z"
+    },
+    {
+      "id": "id_0ib9525emx3cj35v",
+      "materialId": "id_3iirvjowmtd4j83v",
+      "type": "saida",
+      "date": "2026-11-18",
+      "quantity": 2,
+      "unitCost": 0,
+      "previousStock": 36,
+      "newStock": 34,
+      "effect": -2,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:11:11.683Z"
     }
   ],
   "users": [],
