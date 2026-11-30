@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:15:08.078Z",
-    "updatedAt": "2026-11-30T14:15:08.078Z",
+    "lastSync": "2026-11-30T14:15:59.286Z",
+    "updatedAt": "2026-11-30T14:15:59.286Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -244,14 +244,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 20,
-      "currentStock": 24,
+      "currentStock": 21,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: TAMANHO M | Tamanho/apresentação: 35",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_epi_005",
@@ -8374,6 +8374,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:15:07.116Z"
+    },
+    {
+      "id": "id_i53mz2aamx3cp8bx",
+      "materialId": "mat_epi_004",
+      "type": "saida",
+      "date": "2026-11-30",
+      "quantity": 3,
+      "unitCost": 0,
+      "previousStock": 24,
+      "newStock": 21,
+      "effect": -3,
+      "sector": "Adri",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:15:58.317Z"
     }
   ],
   "users": [],
