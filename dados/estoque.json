@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:26:43.432Z",
-    "updatedAt": "2026-11-30T14:26:43.432Z",
+    "lastSync": "2026-11-30T14:27:11.445Z",
+    "updatedAt": "2026-11-30T14:27:11.445Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2386,14 +2386,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 15,
-      "currentStock": 22,
+      "currentStock": 21,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "Especificação: tixan Ypê | Marca: X-MAX | Tamanho/apresentação: 400 GRAMAS | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-21",
-      "updatedAt": "2026-11-17"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "id_vf4h0b18mt8tpczd",
@@ -8502,6 +8502,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:26:37.659Z"
+    },
+    {
+      "id": "id_0h8tmz10mx3d3kaf",
+      "materialId": "id_dv1vx6wrmt30qxey",
+      "type": "saida",
+      "date": "2026-11-25",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 22,
+      "newStock": 21,
+      "effect": -1,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T14:27:06.999Z"
     }
   ],
   "users": [],
