@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T14:15:59.072Z",
+  "updatedAt": "2026-11-30T14:16:23.926Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11152,6 +11152,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 97 · Luva Látex M · quantidade 3 · saldo 21"
+    },
+    {
+      "id": "ca3c5db0-a454-4020-968f-f87e3042c01f",
+      "timestamp": "2026-11-30T14:16:23.017Z",
+      "username": "amandafranca",
+      "name": "Amanda",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 7 · Água Sanitaria · quantidade 2 · saldo 26"
     }
   ]
 }
