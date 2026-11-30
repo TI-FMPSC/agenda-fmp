@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-26T11:23:38.793Z",
-    "updatedAt": "2026-11-26T11:23:38.793Z",
+    "lastSync": "2026-11-30T13:38:12.134Z",
+    "updatedAt": "2026-11-30T13:38:12.134Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -172,14 +172,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 50,
-      "currentStock": 10,
+      "currentStock": 6,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Marca: OURO TRADICIONAL | Tamanho/apresentação: 500GRAMAS | Observações: Lú retirou um em 11/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-24"
+      "updatedAt": "2026-11-30"
     },
     {
       "id": "mat_epi_001",
@@ -8022,6 +8022,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-26T11:23:37.504Z"
+    },
+    {
+      "id": "id_iem6rtmamx3bcn16",
+      "materialId": "mat_cop_001",
+      "type": "ajuste",
+      "date": "2026-11-30",
+      "quantity": 6,
+      "unitCost": 0,
+      "previousStock": 10,
+      "newStock": 6,
+      "effect": -4,
+      "sector": "",
+      "document": "",
+      "notes": "Ajuste. Não anotam",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-11-30T13:38:11.226Z"
     }
   ],
   "users": [],
