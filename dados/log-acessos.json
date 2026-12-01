@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T17:48:23.709Z",
+  "updatedAt": "2026-12-01T18:56:52.289Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11233,6 +11233,15 @@
       "action": "Cria agendamento",
       "module": "Agendamentos",
       "details": "Encerramento Maturidade · Deisi Cord · 2026-12-02 · 13:00–17:00 · Auditório"
+    },
+    {
+      "id": "c57f3603-a463-4b3b-82e6-42d701d1b360",
+      "timestamp": "2026-12-01T18:56:51.127Z",
+      "username": "andreakochela",
+      "name": "Andréa Kochela",
+      "action": "Login realizado",
+      "module": "Acesso",
+      "details": "Entrada na área administrativa"
     }
   ]
 }
