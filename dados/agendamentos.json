@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-03T20:49:59.125Z",
+  "updatedAt": "2026-12-03T21:12:58.394Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -11631,6 +11631,22 @@
       "purpose": "APRESENTAÇÕES DE PROJETOS (CORADINI)",
       "startTime": "08:00",
       "endTime": "11:10",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-07"
+    },
+    {
+      "id": "4dd4815e-be5b-4670-ac33-54e3a9983399",
+      "spaceCategory": "classroom",
+      "resourceId": "custom:instituto-elements",
+      "customSpaceName": "Instituto Elements",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "LUCAS - ALUNOI ADS (ALDERI)",
+      "purpose": "Instituto Elements",
+      "startTime": "09:00",
+      "endTime": "16:00",
       "status": "confirmed",
       "notes": "",
       "date": "2026-12-07"
