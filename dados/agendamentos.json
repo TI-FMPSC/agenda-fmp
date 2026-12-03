@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-03T20:34:28.716Z",
+  "updatedAt": "2026-12-03T20:48:05.354Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -11789,6 +11789,21 @@
       "endTime": "09:30",
       "status": "confirmed",
       "notes": "Importado da planilha AGENDA ESPAÇO FÍSICO FMP — 2026/2. Registro original: org: CORADINI"
+    },
+    {
+      "id": "3b967861-e8d2-4320-8881-5217c4e4b8e6",
+      "spaceCategory": "lab",
+      "resourceId": "auditorio",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "Clodomir Coradini",
+      "purpose": "APRESENTAÇÕES DE PROJETOS (CORADINI)",
+      "startTime": "08:00",
+      "endTime": "11:10",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-08"
     },
     {
       "id": "tcc-2026-2-pedagogia-2026-12-08-02-0915",
