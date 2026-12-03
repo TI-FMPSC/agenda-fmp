@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-11-30T17:48:20.147Z",
+  "updatedAt": "2026-12-03T15:50:28.632Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12017,6 +12017,20 @@
       "status": "confirmed",
       "notes": "Importado da planilha AGENDA ESPAÇO FÍSICO FMP — 2026/2. Registro original: equipment: FUTASL 17:30-22:00",
       "customSpaceName": "Quadra Azul"
+    },
+    {
+      "id": "tcc-2026-2-pedagogia-2026-12-09-02-1530",
+      "spaceCategory": "classroom",
+      "resourceId": "custom:sala-02",
+      "customSpaceName": "Sala 02",
+      "responsible": "Juliana dos Santos Duarte",
+      "purpose": "Apresentação TCC",
+      "date": "2026-12-09",
+      "startTime": "15:30",
+      "endTime": "16:35",
+      "status": "confirmed",
+      "notes": "Apresentação TCC — Pedagogia. Fonte: Bancas_Pedagogia_2026.2.pdf. Término: 10 minutos antes da próxima banca; última banca com intervalo padrão do curso.",
+      "importantEvent": false
     }
   ]
 }
