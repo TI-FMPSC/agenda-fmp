@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-11-30T14:28:17.123Z",
-    "updatedAt": "2026-11-30T14:28:17.123Z",
+    "lastSync": "2026-12-03T10:49:35.779Z",
+    "updatedAt": "2026-12-03T10:49:35.779Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1612,14 +1612,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 1,
+      "currentStock": 25,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 70,6 INPM COM BAMPE | Marca: SAUBA | Tamanho/apresentação: 500 GRAMAS",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-10-21"
+      "updatedAt": "2026-12-03"
     },
     {
       "id": "mat_lim_010",
@@ -8534,6 +8534,22 @@
       "notes": "",
       "createdBy": "amandafranca",
       "createdAt": "2026-11-30T14:28:16.130Z"
+    },
+    {
+      "id": "id_h3i53nfgmx7fnd94",
+      "materialId": "mat_lim_007",
+      "type": "entrada",
+      "date": "2026-12-03",
+      "quantity": 24,
+      "unitCost": 0,
+      "previousStock": 1,
+      "newStock": 25,
+      "effect": 24,
+      "sector": "",
+      "document": "",
+      "notes": "1 LITRO PUSH PULL.",
+      "createdBy": "amandafranca",
+      "createdAt": "2026-12-03T10:49:34.936Z"
     }
   ],
   "users": [],
