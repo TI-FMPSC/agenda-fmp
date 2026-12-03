@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-03T20:48:05.354Z",
+  "updatedAt": "2026-12-03T20:48:40.011Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12089,6 +12089,21 @@
       "customSpaceName": "GERAR",
       "responsible": "GERAR",
       "purpose": "GERAR",
+      "startTime": "08:00",
+      "endTime": "11:10",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "3f31d17f-6302-40f7-aff0-b44d7cc59fd9",
+      "spaceCategory": "lab",
+      "resourceId": "auditorio",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "Clodomir Coradini",
+      "purpose": "APRESENTAÇÕES DE PROJETOS (CORADINI)",
       "startTime": "08:00",
       "endTime": "11:10",
       "status": "confirmed",
