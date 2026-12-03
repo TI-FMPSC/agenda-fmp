@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T20:34:31.711Z",
+  "updatedAt": "2026-12-03T20:48:08.718Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11287,6 +11287,15 @@
       "action": "Cria agendamento",
       "module": "Agendamentos",
       "details": "APRESENTAÇÕES DE PROJETOS (CORADINI) · Clodomir Coradini · 2026-12-07 · 08:00–11:10 · Auditório"
+    },
+    {
+      "id": "a361c91e-3e1b-48e7-98b7-8412ff1e05ab",
+      "timestamp": "2026-12-03T20:48:08.219Z",
+      "username": "andreakochela",
+      "name": "Andréa Kochela",
+      "action": "Cria agendamento",
+      "module": "Agendamentos",
+      "details": "APRESENTAÇÕES DE PROJETOS (CORADINI) · Clodomir Coradini · 2026-12-08 · 08:00–11:10 · Auditório"
     }
   ]
 }
