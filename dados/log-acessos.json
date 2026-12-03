@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-03T15:36:13.899Z",
+  "updatedAt": "2026-12-03T20:09:28.480Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11266,6 +11266,15 @@
       "timestamp": "2026-12-03T15:36:12.199Z",
       "username": "leandropickler",
       "name": "Leandro Pickler",
+      "action": "Login realizado",
+      "module": "Acesso",
+      "details": "Entrada na área administrativa"
+    },
+    {
+      "id": "60ea8bd2-ac9b-4de3-85c0-63170b0c86c2",
+      "timestamp": "2026-12-03T20:09:27.671Z",
+      "username": "andreakochela",
+      "name": "Andréa Kochela",
       "action": "Login realizado",
       "module": "Acesso",
       "details": "Entrada na área administrativa"
