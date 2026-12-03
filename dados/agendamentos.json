@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-03T15:58:27.343Z",
+  "updatedAt": "2026-12-03T16:11:14.466Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12562,6 +12562,20 @@
       "endTime": "20:20",
       "status": "confirmed",
       "notes": "Apresentação TCC — Pedagogia. Fonte: Bancas_Pedagogia_2026.2.pdf. Duração padronizada confirmada: 65 minutos.",
+      "importantEvent": false
+    },
+    {
+      "id": "tcc-2026-2-pedagogia-2026-12-09-03-1530-stephanie",
+      "spaceCategory": "classroom",
+      "resourceId": "custom:sala-03",
+      "customSpaceName": "Sala 03",
+      "responsible": "Stephanie Ferreira Camargo",
+      "purpose": "Apresentação TCC",
+      "date": "2026-12-09",
+      "startTime": "15:30",
+      "endTime": "16:35",
+      "status": "confirmed",
+      "notes": "Apresentação TCC — Pedagogia. Horário conforme Bancas_Pedagogia_2026.2.pdf; Sala 03 confirmada por Leandro Pickler. Duração padronizada confirmada: 65 minutos.",
       "importantEvent": false
     }
   ]
