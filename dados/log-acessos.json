@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07T22:35:17.837Z",
+  "updatedAt": "2026-12-07T22:36:43.889Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11359,6 +11359,15 @@
       "action": "Login realizado",
       "module": "Acesso",
       "details": "Entrada na área administrativa"
+    },
+    {
+      "id": "566fa356-e130-408f-a91e-93e37e808623",
+      "timestamp": "2026-12-07T22:36:38.959Z",
+      "username": "andreakochela",
+      "name": "Andréa Kochela",
+      "action": "Cria agendamento",
+      "module": "Agendamentos",
+      "details": "PIBID · JACKSON · 2026-12-12 · 08:00–12:00 · Auditório"
     }
   ]
 }
