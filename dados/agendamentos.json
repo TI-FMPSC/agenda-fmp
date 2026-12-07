@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-07T22:28:47.036Z",
+  "updatedAt": "2026-12-07T22:36:26.212Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12630,6 +12630,21 @@
       "status": "confirmed",
       "notes": "",
       "date": "2026-12-11"
+    },
+    {
+      "id": "79382720-d358-4f17-89f8-8bf5eb9b3597",
+      "spaceCategory": "lab",
+      "resourceId": "auditorio",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "JACKSON",
+      "purpose": "PIBID",
+      "startTime": "08:00",
+      "endTime": "12:00",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-12"
     },
     {
       "id": "1a93972a-4e4f-52e9-90ca-575e324cdfb7",
