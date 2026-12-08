@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-10-01T12:49:06.636Z",
+  "updatedAt": "2026-12-08T13:35:28.008Z",
   "users": [
     {
       "id": "u1",
@@ -49,6 +49,14 @@
       "passwordHash": "289160db0d9f39f9ae1754c4ec9c16f90b50e32e09c5fb5481ae642b3d3d1a36",
       "role": "Administrador",
       "active": true
+    },
+    {
+      "id": "u-root",
+      "name": "Administrador root",
+      "username": "root",
+      "passwordHash": "",
+      "role": "Administrador",
+      "active": false
     }
   ]
 }
