@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>
+(function(){
+ const url=new URL(window.location.href),allowed=['painel','painel-salas','painel-labs','admin','login'];
+ const legacy=url.hash.slice(1),page=url.searchParams.get('pagina');
+ if(url.hash&&(allowed.includes(page)||allowed.includes(legacy))){
+  if(!allowed.includes(page))url.searchParams.set('pagina',legacy);
+  url.hash='';window.history.replaceState(null,'',url.toString());
+ }
+})();
+</script>
+
 <meta name="fmp-version" content="2026-11-03-emprestimos-agenda">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -1077,7 +1088,7 @@ window.addEventListener('message',event=>{
 function pageRoute(){
  const url=new URL(location.href);
  const legacy=url.hash.slice(1);
- const page=legacy||url.searchParams.get('pagina')||'';
+ const page=url.searchParams.get('pagina')||legacy||'';
  return page?'#'+page:'';
 }
 function pageUrl(page){
