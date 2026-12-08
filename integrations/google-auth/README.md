@@ -1,73 +1,68 @@
-# Acesso institucional Google — Agenda FMP
+# Acesso Google — Agenda FMP / Firebase Spark
 
-## O que foi preparado
+A integração atual usa Firebase Authentication (Google) e Firestore Standard no projeto `aqueous-aileron-517113-t2`. Não exige Cloudflare, Cloud Run, Cloud Functions, cartão ou ativação do plano Blaze.
 
-- Contas Google do Workspace `fmpsc.edu.br` solicitam acesso no primeiro login.
-- Solicitações ficam no armazenamento privado do serviço, com status pendente, aprovado, recusado ou revogado.
-- Somente os logins locais `leandropickler` e `root`, com confirmação da senha, administram as solicitações.
-- O token do GitHub continua exclusivamente no navegador para gravar os dados do sistema.
-- Nenhuma senha padrão do root é publicada. O usuário root começa inativo até a definição de senha.
-- A mudança para Google só ocorre quando ativada nas Configurações. Até lá, todos os logins anteriores continuam funcionando.
+## Configuração na conta institucional
 
-## 1. Cliente Google
+- Conta responsável: `ti@fmpsc.edu.br`.
+- Plano confirmado no console: Spark, sem custos.
+- App web: Agenda FMP, ID `1:551012962350:web:0fc66200b9ee69a7e28fbf`.
+- Google ativado em Authentication.
+- Domínio autorizado: `ti-fmpsc.github.io`.
+- Firestore `(default)`, região `southamerica-east1` (São Paulo).
+- Regras versionadas em `integrations/google-auth/firestore.rules`; publicar no banco antes de substituir o index de produção.
 
-Na conta institucional, abra Google Cloud Console → Google Auth Platform. Configure a tela de consentimento como interna à organização, quando essa opção estiver disponível. Em Clients/Credenciais, crie um cliente OAuth do tipo **Aplicativo da Web**.
+A configuração pública do Firebase no index identifica o projeto; ela não é uma senha de administrador. Não coloque senhas ou tokens GitHub no Firebase nem no código.
 
-Origem JavaScript autorizada: `https://ti-fmpsc.github.io`
+## Fluxo de entrada
 
-Não inclua `/agenda-fmp/`, parâmetros ou fragmentos na origem. O fluxo utiliza o botão oficial Google Identity Services com janela de seleção da conta e callback JavaScript; não precisa de Client Secret no index. Guarde o **Client ID** terminado em `.apps.googleusercontent.com`.
+1. Acesse a Agenda oficial e clique em **Entrar com Google**.
+2. Use uma conta Google verificada com e-mail exatamente `@fmpsc.edu.br`. Subdomínios de alunos e contas pessoais não são aceitos nesta versão.
+3. No primeiro acesso é criado um documento `accessRequests/{uid}` com status `pending`. Ainda não existe sessão administrativa da Agenda.
+4. Após a aprovação, a pessoa clica novamente em Entrar com Google.
+5. A sessão da Agenda dura quatro horas. O SDK Firebase guarda a identidade apenas na sessão deste navegador. Ao recarregar, o index consulta a aprovação no servidor antes de abrir a administração; revogações são verificadas a cada minuto e ao retornar à aba.
+6. Falha ao verificar aprovação impede a sessão e exibe uma mensagem para tentar novamente.
 
-Se a administração Workspace bloquear aplicativos OAuth, libere esse cliente para os usuários da instituição. A aprovação da instituição e a aprovação dentro da Agenda são controles diferentes.
+## Aprovação
 
+- Entre com o login local `leandropickler` ou `root` e vá a **Configurações → Acesso com Google → Consultar solicitações**.
+- Confirme a identidade Google administrativa `ti@fmpsc.edu.br` quando solicitado.
+- Também é possível entrar diretamente na Agenda com Google usando `ti@fmpsc.edu.br`; essa é a identidade administrativa inicial e não precisa aprovar a si própria.
+- Use Aprovar, Recusar ou Revogar em cada pedido.
+- As regras do Firestore verificam a identidade Google administrativa no servidor. O login local sozinho não concede permissão para alterar aprovações no Firebase.
+- Não existe senha padrão para root. O registro original foi preservado; a senha pode ser definida pelo administrador local em Configurações. Enquanto inativo, root não permite login.
 
-## Cliente criado em 08/12/2026
+## Regras
 
-- Projeto Google Cloud: `Agenda FMP - Login Google` (`aqueous-aileron-517113-t2`).
-- Público: interno à organização FMP.
-- Cliente web: `Agenda FMP - GitHub Pages`.
-- Origem confirmada: `https://ti-fmpsc.github.io`.
-- Client ID público: `551012962350-v6lkr9c4lm8t419fssj2sget1ub1k0av.apps.googleusercontent.com`.
-- Status: cliente OAuth criado; serviço de autenticação ainda não publicado e login Google ainda não ativado na Agenda.
+- Sem autenticação: nenhuma leitura/gravação.
+- Conta externa, e-mail não verificado ou provedor diferente de Google: nenhuma leitura/gravação.
+- Usuário institucional: cria somente o próprio pedido, com status obrigatório pendente; consulta somente o próprio documento.
+- Somente `ti@fmpsc.edu.br` pode listar solicitações e mudar a decisão.
+- Nome, e-mail e data original não podem ser alterados durante a decisão; somente status, autor e data de revisão.
+- Exclusões e outras coleções permanecem bloqueadas.
+- As aprovações não são gravadas em JSON público e não são confiadas à memória local do navegador.
 
-## 2. Serviço de autenticação
+## Logins locais e dados existentes
 
-O arquivo `integrations/google-auth/worker.js` está preparado para Cloudflare Workers. Ele verifica a assinatura RS256 com as chaves públicas oficiais do Google, emissor, destinatário, validade, nonce, e-mail verificado e domínio Workspace.
+Por padrão, o Google fica ativo e é exigido para os demais usuários; os logins com senha `leandropickler` e `root` continuam disponíveis. Os registros antigos não são apagados. A administração pode ajustar a exigência em Configurações. Essa alteração é publicada nas configurações da Agenda usando o token GitHub atual.
 
-1. Crie um Worker e cole o conteúdo do arquivo.
-2. Crie um namespace KV e vincule-o ao Worker com o nome **AUTH_STORE**.
-3. Configure as variáveis:
-   - **GOOGLE_CLIENT_ID**: o Client ID do passo anterior.
-   - **ALLOWED_ORIGIN**: `https://ti-fmpsc.github.io`.
-4. Publique o Worker e copie seu endereço HTTPS, por exemplo `https://agenda-fmp-auth.sua-conta.workers.dev`.
+Nenhum agendamento, estoque, carro, empréstimo, usuário ou log existente é reescrito por esta atualização do index. O token GitHub continua local ao navegador e é necessário para gravar os dados da Agenda.
 
-As decisões e sessões ficam no KV. O Worker não usa nem armazena o token GitHub. Para confirmar administradores locais, consulta os hashes em `dados/usuarios.json` no repositório público `TI-FMPSC/agenda-fmp`. Senhas são transmitidas via HTTPS para validação e não são persistidas pelo serviço. Não habilite logs de corpos de requisição, credenciais ou senhas.
+## Limite da arquitetura
 
-## 3. Ativação no sistema
+O Firebase protege a identidade e os documentos de solicitação/aprovação. Os JSONs públicos do GitHub Pages continuam públicos e a gravação da Agenda continua autorizada pelo token GitHub. Portanto, aprovação de login não altera as permissões do token e não transforma o aplicativo estático em um servidor privado. Uma migração das operações administrativas para dados protegidos no servidor é um projeto separado.
 
-1. Entre como `leandropickler`.
-2. Vá a Configurações → Acesso com Google.
-3. Defina a senha exclusiva do root, com pelo menos 12 caracteres. Confirme com a sua senha administrativa atual.
-4. Informe o Client ID e o endereço HTTPS do Worker.
-5. Marque **Ativar login Google e aprovação obrigatória** e salve. O sistema testa se o serviço está configurado para o mesmo Client ID e domínio antes de ativar.
-6. Faça um teste com uma conta institucional diferente em janela anônima: o primeiro login deverá ficar pendente e não abrir a administração.
-7. Com Leandro ou root, consulte as solicitações, confirme sua senha e aprove a conta. A pessoa deve entrar com Google novamente para receber uma sessão.
-8. Teste uma recusa e uma revogação antes de liberar para todos.
+## Verificação
 
-## Comportamento
+- Sintaxe de todos os scripts do index validada.
+- Testes de lógica: pendente sem sessão, criação do pedido, domínio pessoal/subdomínio/sufixo falso, e-mail não verificado, provedor incorreto, aprovação, recusa, revogação, recarga, falha de permissão e recuperação local.
+- Simulador Firebase com regras propostas: consulta do próprio pedido permitida; leitura de pedido de outro usuário negada; conta pessoal negada; conta de TI pode consultar os pedidos.
+- Teste de login Google real e ciclo completo de aprovação ainda deve ser realizado após publicar as regras e o index.
+- O antigo `worker.js` é uma implementação anterior de referência; o novo index não o utiliza.
 
-- Google aprovado: sessão de até quatro horas; revogação conferida a cada minuto e ao recarregar.
-- Conta pendente/recusada/revogada: sem sessão administrativa.
-- Outros domínios: não podem solicitar acesso.
-- Root sem senha configurada: inativo.
-- Antes de ativar: logins antigos preservados.
-- Depois de ativar: apenas Leandro e root entram com senha. Os registros antigos de usuários não são apagados.
-- Para desativar: entre com Leandro/root, desmarque a opção e salve.
+## Fontes
 
-## Limite da arquitetura atual
-
-A aprovação protege o fluxo de autenticação implementado, mas não torna privados os JSONs ou o código publicados no GitHub Pages. O aplicativo atual continua sendo um front-end estático e usa um token GitHub no navegador para gravar. Quem possui esse token tem as permissões concedidas a ele no GitHub, independentemente do login da interface. Uma proteção integral dos dados e das operações exigirá mover a leitura/gravação administrativa para um servidor autorizado; essa migração não foi realizada aqui.
-
-## Fontes oficiais
-
-- https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
-- https://developers.google.com/identity/gsi/web/reference/js-reference
+- https://firebase.google.com/docs/auth/web/google-signin
+- https://firebase.google.com/docs/firestore/security/get-started
+- https://firebase.google.com/docs/firestore/security/rules-fields
+- https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
