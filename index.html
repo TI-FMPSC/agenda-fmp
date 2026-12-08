@@ -888,7 +888,7 @@ function updateSyncButton(){
  button.title=pending?'Há dados pendentes ou uma falha de sincronização. Clique para atualizar.':'Sincronizar dados';
 }
 async function checkRemoteSync(){
- if(syncProbeBusy||syncButtonBusy||location.hash!=='#admin'||!isLogged()||document.hidden||syncInfo.status==='busy')return;
+ if(syncProbeBusy||syncButtonBusy||pageRoute()!=='#admin'||!isLogged()||document.hidden||syncInfo.status==='busy')return;
  syncProbeBusy=true;
  try{
  const g=state.settings.github||{},paths=[g.path||'dados/agendamentos.json',g.gradePath||'dados/grade-salas.json'];
@@ -916,7 +916,7 @@ async function synchronizeSystemButton(){
   await saveJsonFileToGithub(path,payload,'Sincroniza alterações locais pendentes');
  }
  const mainOk=await syncFromGithub(true,false);if(!mainOk)throw Error(syncInfo.message||'Falha ao sincronizar.');
- if(adminSection!==requestedSection||location.hash!=='#admin')return;
+ if(adminSection!==requestedSection||pageRoute()!=='#admin')return;
  if(adminSection==='stock'){syncStockModule()}
  else if(adminSection==='loans'){
   if(loanBusy)await loanIdle;
@@ -986,8 +986,8 @@ function startSession(username){const now=Date.now();sessionStorage.setItem(SESS
 function refreshSessionUsername(username){const s=readSession();if(!s)return;sessionStorage.setItem(SESSION_KEY,JSON.stringify({...s,username}))}
 function sessionRemainingMs(){const s=readSession();return s?Math.max(0,Number(s.expiresAt||0)-Date.now()):0}
 function formatSessionRemaining(){const ms=sessionRemainingMs();const total=Math.ceil(ms/60000);if(total<=0)return 'expirada';const hours=Math.floor(total/60),minutes=total%60;return hours?`${hours}h${minutes?` ${minutes}min`:''}`:`${minutes} min`}
-function requestAdminLogin(){location.hash=isLogged()?'#admin':'#login'}
-function openPanelInNewTab(hash){const url=new URL(location.href);url.hash=hash;window.open(url.toString(),'_blank','noopener,noreferrer')}
+function requestAdminLogin(){navigatePage(isLogged()?'#admin':'#login')}
+function openPanelInNewTab(page){window.open(pageUrl(page),'_blank','noopener,noreferrer')}
 async function hashPassword(value){const bytes=new TextEncoder().encode(String(value));const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 
 function currentUserRecord(){const username=currentUsername();return state.users.find(u=>String(u.username).toLowerCase()===String(username).toLowerCase())||null}
@@ -998,10 +998,10 @@ async function loadAuditLogs(silent=false){
  try{
    const {data}=await fetchGithubLogs(Boolean(githubToken()));
    mergeAuditLogsData(data);
-   if(adminSection==='logs'&&location.hash==='#admin')renderAuditLogs();
+   if(adminSection==='logs'&&pageRoute()==='#admin')renderAuditLogs();
    return true;
  }catch(e){
-   if(String(e.message).includes('GitHub 404')){state.auditLogs=[];saveState();if(adminSection==='logs'&&location.hash==='#admin')renderAuditLogs();return true}
+   if(String(e.message).includes('GitHub 404')){state.auditLogs=[];saveState();if(adminSection==='logs'&&pageRoute()==='#admin')renderAuditLogs();return true}
    if(!silent)toast('Não foi possível carregar os logs: '+e.message);
    return false;
  }
@@ -1018,7 +1018,7 @@ async function recordAuditLog(action,module='Sistema',details='',usernameOverrid
    if(base.length>5000)base=base.slice(-5000);
    await saveJsonFileToGithub(state.settings.github?.logPath||'dados/log-acessos.json',auditPayload(base),`Log: ${entry.action}`);
    state.auditLogs=base;saveState();
-   if(adminSection==='logs'&&location.hash==='#admin')renderAuditLogs();
+   if(adminSection==='logs'&&pageRoute()==='#admin')renderAuditLogs();
    return true;
  }catch(e){console.warn('Falha ao registrar log:',e);return false}
 }
@@ -1074,17 +1074,32 @@ window.addEventListener('message',event=>{
  }
 });
 
-function route(){
-  const hash=location.hash||(isLogged()?'#admin':'#login');
-  if(!location.hash)history.replaceState(null,'',hash);
-  if(hash==='#painel'||hash==='#painel-labs') renderPublic();
-  else if(hash==='#painel-salas') renderClassroomPublic();
-  else if(hash==='#admin'&&isLogged()) renderAdmin();
-  else {
-    if(hash==='#admin'&&!isLogged())history.replaceState(null,'','#login');
-    renderLogin();
-  }
+function pageRoute(){
+ const url=new URL(location.href);
+ const legacy=url.hash.slice(1);
+ const page=legacy||url.searchParams.get('pagina')||'';
+ return page?'#'+page:'';
 }
+function pageUrl(page){
+ const url=new URL(location.href);url.hash='';url.searchParams.set('pagina',String(page).replace(/^#/,''));
+ return url.toString();
+}
+function navigatePage(page,replace=false,render=true){
+ history[replace?'replaceState':'pushState'](null,'',pageUrl(page));
+ if(render)route();
+}
+function route(){
+ const hash=pageRoute()||(isLogged()?'#admin':'#login');
+ if(location.hash||!new URL(location.href).searchParams.has('pagina'))navigatePage(hash,true,false);
+ if(hash==='#painel'||hash==='#painel-labs')renderPublic();
+ else if(hash==='#painel-salas')renderClassroomPublic();
+ else if(hash==='#admin'&&isLogged())renderAdmin();
+ else{
+  if(hash==='#admin'&&!isLogged())navigatePage('#login',true,false);
+  renderLogin();
+ }
+}
+window.addEventListener('popstate',route);
 window.addEventListener('hashchange',route);
 function logoMarkup(){return `<div class="logo"><img src="${escapeHtml(state.settings.logo||'assets/logo-fmp.svg')}" alt="Logomarca FMP"></div>`}
 
@@ -1117,14 +1132,14 @@ async function login(e){
   const typedHash=await hashPassword(p);const ok=user.passwordHash?typedHash===user.passwordHash:String(user.password||'')===p;
   if(!ok){showLoginError();return}
   startSession(user.username);
-  history.replaceState(null,'','#admin');
+  navigatePage('#admin',true,false);
   renderAdmin();
   recordAuditLog('Login realizado','Acesso','Entrada na área administrativa').catch(err=>console.warn('Falha ao registrar login:',err));
  }catch(err){showLoginError('Não foi possível concluir o login. Tente novamente.');console.error('Falha no login',err)}finally{
   if(button&&document.body.contains(button)){button.disabled=false;button.textContent='Entrar no sistema'}
  }
 }
-async function logout(){const username=currentUsername();await recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);sessionStorage.removeItem(SESSION_KEY);location.hash='#login'}
+async function logout(){const username=currentUsername();await recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);sessionStorage.removeItem(SESSION_KEY);navigatePage('#login')}
 
 const loanCatalog=['Notebook','Mouse','Caixa de som','Microfone','Controle de ar-condicionado','Tesoura','Fita crepe','Durex','Extensão'];
 let loanBusy=false,loanRows=null,loanIdle=Promise.resolve(),loanSubmitting=false;
@@ -1308,7 +1323,7 @@ async function loanSubmit(event){
 setInterval(()=>{if(loanActive()){loanPaint();loanRefresh()}},60000);
 
 function renderAdmin(){
- if(!isLogged()){location.hash='#login';return}
+ if(!isLogged()){navigatePage('#login');return}
  const title=adminSection==='loans'?'Empréstimos':adminSection==='agenda'?'Gestão das Salas':adminSection==='settings'?'Configurações':adminSection==='rooms'?'Layout de salas FMP':adminSection==='stock'?'Gestão de Estoque':adminSection==='vehicles'?'Buscar veículo':adminSection==='logs'?'Logs de acesso':'Gestão dos Laboratórios';
  const stockMode=adminSection==='stock';
  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><div class="side-brand">${logoMarkup()}<div><strong>${escapeHtml(state.settings.appName)}</strong><small>Administração</small></div></div>
@@ -1317,7 +1332,7 @@ function renderAdmin(){
  if(adminSection==='loans')renderLoans();else if(adminSection==='agenda')renderClassroomManagement();else if(adminSection==='settings')renderSettings();else if(adminSection==='rooms')renderRoomAssignments();else if(adminSection==='stock')renderStockModule();else if(adminSection==='vehicles')renderVehicles();else if(adminSection==='logs')renderAuditLogs();else renderBookingList();
  updateAdminSyncBadge();updateSessionBadge();updateGithubTokenBadge();setTimeout(()=>refreshGithubTokenStatus(false),0);
 }
-function setSection(s){if(!isLogged()){location.hash='#login';return}adminSection=s;localStorage.setItem(ADMIN_SECTION_KEY,s);renderAdmin();if(s==='logs')loadAuditLogs(true);if(s==='vehicles')syncVehiclesFromGithub(true)}
+function setSection(s){if(!isLogged()){navigatePage('#login');return}adminSection=s;localStorage.setItem(ADMIN_SECTION_KEY,s);renderAdmin();if(s==='logs')loadAuditLogs(true);if(s==='vehicles')syncVehiclesFromGithub(true)}
 function decodeStockEmbed(){const bytes=Uint8Array.from(atob(STOCK_EMBED_B64),c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
 function renderStockModule(){
  const host=document.getElementById('adminContent');if(!host)return;
@@ -1364,14 +1379,14 @@ async function saveVehicle(event){
  const old=id?(state.vehicles||[]).find(v=>v.id===id):null;const now=new Date().toISOString();const record={...old,id:old?.id||crypto.randomUUID(),owner,phone,model,plate,category,createdAt:old?.createdAt||now,updatedAt:now};state.vehicles=id?(state.vehicles||[]).map(v=>v.id===id?record:v):[...(state.vehicles||[]),record];saveState();renderVehicles();await persistVehiclesAndSync(id?'Atualiza veículo':'Cadastra veículo',`${displayPlate(plate)} · ${owner} · ${formatPhone(phone)} · ${category}`);renderVehicles();
 }
 async function removeVehicle(id){const v=(state.vehicles||[]).find(x=>x.id===id);if(!v)return;if(!confirm(`Excluir o veículo ${displayPlate(v.plate)} de ${v.owner}?`))return;state.vehicles=(state.vehicles||[]).filter(x=>x.id!==id);saveState();renderVehicles();await persistVehiclesAndSync('Exclui veículo',`${displayPlate(v.plate)} · ${v.owner} · ${v.category}`);renderVehicles()}
-async function syncVehiclesFromGithub(silent=false){try{syncInfo={status:'busy',last:syncInfo.last,message:'Sincronizando veículos...'};updateAdminSyncBadge();const {data}=await fetchGithubVehicles(Boolean(githubToken()));mergeVehiclesData(data);syncInfo={status:'ok',last:new Date(),message:'Veículos sincronizados'};if(adminSection==='vehicles'&&location.hash==='#admin')renderVehicles();if(!silent)toast('Cadastro de veículos atualizado.');updateAdminSyncBadge();return true}catch(e){if(String(e.message).includes('GitHub 404')){syncInfo={status:'ok',last:syncInfo.last,message:'carros.json ainda não existe; mantendo os dados deste navegador'};if(!silent)toast('carros.json não encontrado. Envie o arquivo inicial para dados/carros.json.');updateAdminSyncBadge();return true}syncInfo={status:'error',last:syncInfo.last,message:e.message};updateAdminSyncBadge();if(!silent)toast('Não foi possível carregar os veículos: '+e.message);return false}}
+async function syncVehiclesFromGithub(silent=false){try{syncInfo={status:'busy',last:syncInfo.last,message:'Sincronizando veículos...'};updateAdminSyncBadge();const {data}=await fetchGithubVehicles(Boolean(githubToken()));mergeVehiclesData(data);syncInfo={status:'ok',last:new Date(),message:'Veículos sincronizados'};if(adminSection==='vehicles'&&pageRoute()==='#admin')renderVehicles();if(!silent)toast('Cadastro de veículos atualizado.');updateAdminSyncBadge();return true}catch(e){if(String(e.message).includes('GitHub 404')){syncInfo={status:'ok',last:syncInfo.last,message:'carros.json ainda não existe; mantendo os dados deste navegador'};if(!silent)toast('carros.json não encontrado. Envie o arquivo inicial para dados/carros.json.');updateAdminSyncBadge();return true}syncInfo={status:'error',last:syncInfo.last,message:e.message};updateAdminSyncBadge();if(!silent)toast('Não foi possível carregar os veículos: '+e.message);return false}}
 function updateSessionBadge(){
  const el=document.getElementById('sessionBadge');if(!el)return;
  const ms=sessionRemainingMs();el.textContent='Sessão: '+formatSessionRemaining();el.className='session-badge'+(ms>0&&ms<=5*60*1000?' warn':'');
 }
 function enforceSessionExpiry(){
- const hash=location.hash||'#login';
- if(hash==='#admin'&&!isLogged()){sessionStorage.removeItem(SESSION_KEY);location.hash='#login';toast('Sua sessão de 4 horas expirou. Faça login novamente.');return}
+ const hash=pageRoute()||'#login';
+ if(hash==='#admin'&&!isLogged()){sessionStorage.removeItem(SESSION_KEY);navigatePage('#login');toast('Sua sessão de 4 horas expirou. Faça login novamente.');return}
  updateSessionBadge();
 }
 function getWeekStart(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(12,0,0,0);return x}
@@ -1758,11 +1773,11 @@ async function fetchPublicJson(){return fetchPublicFile(state.settings.github?.p
 async function fetchPublicGrade(){return fetchPublicFile(state.settings.github?.gradePath||'dados/grade-salas.json')}
 async function fetchPublicUsers(){return fetchPublicFile(state.settings.github?.usersPath||'dados/usuarios.json')}
 async function syncFromGithub(silent=false,refreshView=true){
- try{syncInfo={status:'busy',last:syncInfo.last,message:'Sincronizando dados...'};updateAdminSyncBadge();const useToken=Boolean(githubToken());const [{data:bookings},{data:grade}]=await Promise.all([fetchGithubJson(useToken),fetchGithubGrade(useToken)]);mergeRemoteData(bookings);mergeGradeData(grade);try{const {data:users}=await fetchGithubUsers(useToken);mergeUsersData(users)}catch(e){if(!String(e.message).includes('GitHub 404'))throw e}try{const {data:vehicles}=await fetchGithubVehicles(useToken);mergeVehiclesData(vehicles)}catch(e){if(!String(e.message).includes('GitHub 404'))throw e}try{const {data:logs}=await fetchGithubLogs(useToken);mergeAuditLogsData(logs)}catch(e){if(!String(e.message).includes('GitHub 404'))console.warn('Logs não sincronizados:',e)}syncInfo={status:'ok',last:new Date(),message:'Agendamentos, grade, usuários, veículos e logs sincronizados'};syncWarnings.delete('network');if(!silent)toast('Dados atualizados a partir do GitHub.');if(refreshView&&location.hash==='#admin')renderAdmin();return true}catch(e){syncInfo={status:'error',last:syncInfo.last,message:e.message};updateAdminSyncBadge();if(!silent)toast('Falha ao sincronizar: '+e.message);return false}
+ try{syncInfo={status:'busy',last:syncInfo.last,message:'Sincronizando dados...'};updateAdminSyncBadge();const useToken=Boolean(githubToken());const [{data:bookings},{data:grade}]=await Promise.all([fetchGithubJson(useToken),fetchGithubGrade(useToken)]);mergeRemoteData(bookings);mergeGradeData(grade);try{const {data:users}=await fetchGithubUsers(useToken);mergeUsersData(users)}catch(e){if(!String(e.message).includes('GitHub 404'))throw e}try{const {data:vehicles}=await fetchGithubVehicles(useToken);mergeVehiclesData(vehicles)}catch(e){if(!String(e.message).includes('GitHub 404'))throw e}try{const {data:logs}=await fetchGithubLogs(useToken);mergeAuditLogsData(logs)}catch(e){if(!String(e.message).includes('GitHub 404'))console.warn('Logs não sincronizados:',e)}syncInfo={status:'ok',last:new Date(),message:'Agendamentos, grade, usuários, veículos e logs sincronizados'};syncWarnings.delete('network');if(!silent)toast('Dados atualizados a partir do GitHub.');if(refreshView&&pageRoute()==='#admin')renderAdmin();return true}catch(e){syncInfo={status:'error',last:syncInfo.last,message:e.message};updateAdminSyncBadge();if(!silent)toast('Falha ao sincronizar: '+e.message);return false}
 }
 
 async function syncPublic(silent=true){
- try{const [bookings,grade]=await Promise.all([fetchPublicJson(),fetchPublicGrade()]);mergeRemoteData(bookings);mergeGradeData(grade);syncInfo={status:'ok',last:new Date(),message:'Agendamentos e grade sincronizados'};if(location.hash==='#painel'||location.hash==='#painel-labs')renderPublic(false);else if(location.hash==='#painel-salas')renderClassroomPublic(false);return true}catch(e){syncInfo={status:'error',last:syncInfo.last,message:e.message};if(!silent)toast('Não foi possível atualizar os painéis.');updatePublicSyncNote();return false}
+ try{const [bookings,grade]=await Promise.all([fetchPublicJson(),fetchPublicGrade()]);mergeRemoteData(bookings);mergeGradeData(grade);syncInfo={status:'ok',last:new Date(),message:'Agendamentos e grade sincronizados'};if(pageRoute()==='#painel'||pageRoute()==='#painel-labs')renderPublic(false);else if(pageRoute()==='#painel-salas')renderClassroomPublic(false);return true}catch(e){syncInfo={status:'error',last:syncInfo.last,message:e.message};if(!silent)toast('Não foi possível atualizar os painéis.');updatePublicSyncNote();return false}
 }
 async function saveJsonFileToGithub(path,payload,message){
  const kind=syncPathKind(path);if(kind&&!pendingSyncWrites.has(path))pendingSyncWrites.set(path,{kind,baseline:syncVersions.get(path)});
@@ -1810,7 +1825,7 @@ function updatePublicSyncNote(){const el=document.getElementById('publicSync');i
 function renderPublic(resetTimer=true){
  if(window.publicAutoDate===undefined)window.publicAutoDate=true;
  const selected=window.publicAutoDate?new Date():(window.publicDate||new Date());window.publicDate=selected;const featured=featuredEventsForDate(selected);document.getElementById('app').innerHTML=`<section class="public-page"><header class="public-header"><div class="public-brand">${logoMarkup()}<div><h1>${escapeHtml(state.settings.panelTitle)}</h1><p>${escapeHtml(state.settings.appName)} · Agenda pública</p></div></div><div class="public-clock"><strong id="clock">--:--</strong><span id="clockDate"></span></div></header>
- <div class="public-toolbar"><div class="date-nav"><button class="icon-btn" onclick="movePublicDate(-1)">‹</button><button class="btn fullscreen-btn" onclick="goPublicToday()">Hoje</button><button class="icon-btn" onclick="movePublicDate(1)">›</button><div class="date-label">${formatDate(selected,{weekday:'long',day:'2-digit',month:'long'})}</div></div><div class="status-legend"><span class="legend-item busy"><span class="legend-dot"></span>EM USO</span><span class="legend-item scheduled"><span class="legend-dot"></span>AGENDADO</span><span class="legend-item"><span class="legend-dot"></span>LIVRE</span></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn fullscreen-btn" onclick="location.hash='#painel-salas'">⌂ Salas de aula</button><button class="btn fullscreen-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn fullscreen-btn" onclick="requestAdminLogin()">Administrar</button></div></div>
+ <div class="public-toolbar"><div class="date-nav"><button class="icon-btn" onclick="movePublicDate(-1)">‹</button><button class="btn fullscreen-btn" onclick="goPublicToday()">Hoje</button><button class="icon-btn" onclick="movePublicDate(1)">›</button><div class="date-label">${formatDate(selected,{weekday:'long',day:'2-digit',month:'long'})}</div></div><div class="status-legend"><span class="legend-item busy"><span class="legend-dot"></span>EM USO</span><span class="legend-item scheduled"><span class="legend-dot"></span>AGENDADO</span><span class="legend-item"><span class="legend-dot"></span>LIVRE</span></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn fullscreen-btn" onclick="navigatePage('#painel-salas')">⌂ Salas de aula</button><button class="btn fullscreen-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn fullscreen-btn" onclick="requestAdminLogin()">Administrar</button></div></div>
  ${holidayBanner(selected)}<div class="public-grid">${featured.map(featuredEventCard).join('')}${resourcesForPublicDate(selected).map(r=>publicSpaceCard(r,selected)).join('')}</div><footer class="public-foot"><span>Turnos: 08:00–11:10 · 13:00–17:00 · 19:00–22:00</span><span id="publicSync" class="sync-note">Dados carregados</span></footer></section>`;updateClock();updatePublicSyncNote();schedulePublicMidnightRollover();if(resetTimer){clearInterval(window.publicTimer);const seconds=Math.max(30,Number(state.settings.publicRefreshSeconds)||60);window.publicTimer=setInterval(async()=>{updateClock();ensurePublicCurrentDay();if(window.publicAutoDate)await syncPublic(true)},seconds*1000)}
 }
 function displayPurpose(b){return (b.purpose||'').trim()||'Reserva de espaço'}
@@ -1823,8 +1838,8 @@ function publicSpaceCard(r,date){const arr=getBookings(date,r.id).filter(b=>b.st
  return `<article class="space-card ${cardState}"><div class="space-head"><div><h2>${escapeHtml(r.name)}</h2><small>${escapeHtml(r.type)}</small></div><span class="status-pill ${pillClass}">${pillText}</span></div>${highlight}<div class="schedule-list">${rows}</div></article>`}
 function movePublicDate(n){window.publicAutoDate=false;window.publicDate=addDays(window.publicDate||new Date(),n);renderPublic()}
 function goPublicToday(){window.publicAutoDate=true;window.publicDate=new Date();renderPublic()}
-function ensurePublicCurrentDay(){if(!window.publicAutoDate)return false;const now=new Date();if(!window.publicDate||localISO(window.publicDate)!==localISO(now)){window.publicDate=now;if(location.hash==='#painel'||location.hash==='#painel-labs')renderPublic(false);return true}return false}
-function schedulePublicMidnightRollover(){clearTimeout(window.publicMidnightTimer);const now=new Date();const nextMidnight=new Date(now);nextMidnight.setHours(24,0,1,0);window.publicMidnightTimer=setTimeout(async()=>{if((location.hash==='#painel'||location.hash==='#painel-labs')&&window.publicAutoDate){window.publicDate=new Date();renderPublic(false);await syncPublic(true)}schedulePublicMidnightRollover()},Math.max(1000,nextMidnight.getTime()-now.getTime()))}
+function ensurePublicCurrentDay(){if(!window.publicAutoDate)return false;const now=new Date();if(!window.publicDate||localISO(window.publicDate)!==localISO(now)){window.publicDate=now;if(pageRoute()==='#painel'||pageRoute()==='#painel-labs')renderPublic(false);return true}return false}
+function schedulePublicMidnightRollover(){clearTimeout(window.publicMidnightTimer);const now=new Date();const nextMidnight=new Date(now);nextMidnight.setHours(24,0,1,0);window.publicMidnightTimer=setTimeout(async()=>{if((pageRoute()==='#painel'||pageRoute()==='#painel-labs')&&window.publicAutoDate){window.publicDate=new Date();renderPublic(false);await syncPublic(true)}schedulePublicMidnightRollover()},Math.max(1000,nextMidnight.getTime()-now.getTime()))}
 
 
 function academicSemester(){return state.settings.academicSemester||{label:'',start:'',end:''}}
@@ -1886,9 +1901,9 @@ function nextClassroomTransitionMs(){
  const next=transitions.find(t=>t>hm);if(!next)return null;const [h,m]=next.split(':').map(Number);const target=new Date(now);target.setHours(h,m,0,250);return Math.max(250,target.getTime()-now.getTime());
 }
 function scheduleClassroomPeriodTransition(){
- clearTimeout(window.classroomPeriodTimer);if(location.hash!=='#painel-salas'||window.classroomPeriod!=='auto'||!window.classroomAutoDate)return;
+ clearTimeout(window.classroomPeriodTimer);if(pageRoute()!=='#painel-salas'||window.classroomPeriod!=='auto'||!window.classroomAutoDate)return;
  const delay=nextClassroomTransitionMs();if(delay==null)return;
- window.classroomPeriodTimer=setTimeout(()=>{if(location.hash==='#painel-salas'&&window.classroomPeriod==='auto'&&window.classroomAutoDate)renderClassroomPublic(false)},delay);
+ window.classroomPeriodTimer=setTimeout(()=>{if(pageRoute()==='#painel-salas'&&window.classroomPeriod==='auto'&&window.classroomAutoDate)renderClassroomPublic(false)},delay);
 }
 function classroomEntriesForPeriod(date,periodId){
  const slot=classroomSlotById(periodId),weekday=date.getDay(),iso=localISO(date);
@@ -1951,7 +1966,7 @@ function renderClassroomPublic(resetTimer=true){
  if(!window.classroomPeriod)window.classroomPeriod='auto';
  const selected=window.classroomAutoDate?new Date():(window.classroomDate||new Date());window.classroomDate=selected;
  document.getElementById('app').innerHTML=`<section class="classroom-page"><header class="public-header"><div class="public-brand">${logoMarkup()}<div><h1>${escapeHtml(state.settings.classroomPanelTitle||'Painel de Salas de Aula')}</h1><p>${escapeHtml(state.settings.appName)} · Grade ${semesterLabel()}</p></div></div><div class="public-clock"><strong id="clock">--:--</strong><span id="clockDate"></span></div></header>
- <div class="public-toolbar"><div class="date-nav"><button class="icon-btn" onclick="moveClassroomDate(-1)">‹</button><button class="btn fullscreen-btn" onclick="goClassroomToday()">Hoje</button><button class="icon-btn" onclick="moveClassroomDate(1)">›</button><div class="date-label">${formatDate(selected,{weekday:'long',day:'2-digit',month:'long'})}</div></div><div class="classroom-periods"><button class="${window.classroomPeriod==='auto'?'active':''}" onclick="setClassroomPeriod('auto')">Automático</button>${CLASSROOM_PERIODS.map(p=>`<button class="${window.classroomPeriod===p.id?'active':''}" onclick="setClassroomPeriod('${p.id}')">${p.label}</button>`).join('')}</div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn fullscreen-btn" onclick="location.hash='#painel-labs'">▦ Laboratórios</button><button class="btn fullscreen-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn fullscreen-btn" onclick="requestAdminLogin()">Administrar</button></div></div>
+ <div class="public-toolbar"><div class="date-nav"><button class="icon-btn" onclick="moveClassroomDate(-1)">‹</button><button class="btn fullscreen-btn" onclick="goClassroomToday()">Hoje</button><button class="icon-btn" onclick="moveClassroomDate(1)">›</button><div class="date-label">${formatDate(selected,{weekday:'long',day:'2-digit',month:'long'})}</div></div><div class="classroom-periods"><button class="${window.classroomPeriod==='auto'?'active':''}" onclick="setClassroomPeriod('auto')">Automático</button>${CLASSROOM_PERIODS.map(p=>`<button class="${window.classroomPeriod===p.id?'active':''}" onclick="setClassroomPeriod('${p.id}')">${p.label}</button>`).join('')}</div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn fullscreen-btn" onclick="navigatePage('#painel-labs')">▦ Laboratórios</button><button class="btn fullscreen-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn fullscreen-btn" onclick="requestAdminLogin()">Administrar</button></div></div>
  ${classroomBoard(selected,window.classroomPeriod)}
  <footer class="public-foot"><span>Grade semestral ${semesterLabel()} · alterações pontuais podem ser feitas pela administração</span><span id="publicSync" class="sync-note">Dados carregados</span></footer></section>`;
  updateClock();updatePublicSyncNote();scheduleClassroomMidnightRollover();scheduleClassroomPeriodTransition();clearInterval(window.publicTimer);
@@ -1960,8 +1975,8 @@ function renderClassroomPublic(resetTimer=true){
 function setClassroomPeriod(id){window.classroomPeriod=id;renderClassroomPublic()}
 function moveClassroomDate(n){window.classroomAutoDate=false;window.classroomDate=addDays(window.classroomDate||new Date(),n);renderClassroomPublic()}
 function goClassroomToday(){window.classroomAutoDate=true;window.classroomDate=new Date();window.classroomPeriod='auto';renderClassroomPublic()}
-function ensureClassroomCurrentDay(){if(!window.classroomAutoDate)return false;const now=new Date();if(!window.classroomDate||localISO(window.classroomDate)!==localISO(now)){window.classroomDate=now;if(location.hash==='#painel-salas')renderClassroomPublic(false);return true}if(location.hash==='#painel-salas'&&window.classroomPeriod==='auto')renderClassroomPublic(false);return false}
-function scheduleClassroomMidnightRollover(){clearTimeout(window.classroomMidnightTimer);const now=new Date();const nextMidnight=new Date(now);nextMidnight.setHours(24,0,1,0);window.classroomMidnightTimer=setTimeout(async()=>{if(location.hash==='#painel-salas'&&window.classroomAutoDate){window.classroomDate=new Date();window.classroomPeriod='auto';renderClassroomPublic(false);await syncPublic(true)}scheduleClassroomMidnightRollover()},Math.max(1000,nextMidnight.getTime()-now.getTime()))}
+function ensureClassroomCurrentDay(){if(!window.classroomAutoDate)return false;const now=new Date();if(!window.classroomDate||localISO(window.classroomDate)!==localISO(now)){window.classroomDate=now;if(pageRoute()==='#painel-salas')renderClassroomPublic(false);return true}if(pageRoute()==='#painel-salas'&&window.classroomPeriod==='auto')renderClassroomPublic(false);return false}
+function scheduleClassroomMidnightRollover(){clearTimeout(window.classroomMidnightTimer);const now=new Date();const nextMidnight=new Date(now);nextMidnight.setHours(24,0,1,0);window.classroomMidnightTimer=setTimeout(async()=>{if(pageRoute()==='#painel-salas'&&window.classroomAutoDate){window.classroomDate=new Date();window.classroomPeriod='auto';renderClassroomPublic(false);await syncPublic(true)}scheduleClassroomMidnightRollover()},Math.max(1000,nextMidnight.getTime()-now.getTime()))}
 
 function updateClock(){const now=new Date();const c=document.getElementById('clock'),d=document.getElementById('clockDate');if(c)c.textContent=now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(d)d.textContent=formatDate(now,{day:'2-digit',month:'2-digit',year:'numeric'})}
 function toggleFullscreen(){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()}
