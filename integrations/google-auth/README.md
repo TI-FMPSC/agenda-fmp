@@ -19,6 +19,16 @@ Não inclua `/agenda-fmp/`, parâmetros ou fragmentos na origem. O fluxo utiliza
 
 Se a administração Workspace bloquear aplicativos OAuth, libere esse cliente para os usuários da instituição. A aprovação da instituição e a aprovação dentro da Agenda são controles diferentes.
 
+
+## Cliente criado em 08/12/2026
+
+- Projeto Google Cloud: `Agenda FMP - Login Google` (`aqueous-aileron-517113-t2`).
+- Público: interno à organização FMP.
+- Cliente web: `Agenda FMP - GitHub Pages`.
+- Origem confirmada: `https://ti-fmpsc.github.io`.
+- Client ID público: `551012962350-v6lkr9c4lm8t419fssj2sget1ub1k0av.apps.googleusercontent.com`.
+- Status: cliente OAuth criado; serviço de autenticação ainda não publicado e login Google ainda não ativado na Agenda.
+
 ## 2. Serviço de autenticação
 
 O arquivo `integrations/google-auth/worker.js` está preparado para Cloudflare Workers. Ele verifica a assinatura RS256 com as chaves públicas oficiais do Google, emissor, destinatário, validade, nonce, e-mail verificado e domínio Workspace.
