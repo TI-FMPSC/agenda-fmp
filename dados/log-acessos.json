@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-07T22:36:43.889Z",
+  "updatedAt": "2026-12-08T16:43:57.602Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11368,6 +11368,15 @@
       "action": "Cria agendamento",
       "module": "Agendamentos",
       "details": "PIBID · JACKSON · 2026-12-12 · 08:00–12:00 · Auditório"
+    },
+    {
+      "id": "481a632c-e4f9-4d88-8b4a-307890cf7b2b",
+      "timestamp": "2026-12-08T16:43:56.600Z",
+      "username": "deborabombazaro",
+      "name": "Débora Bombazaro",
+      "action": "Login realizado",
+      "module": "Acesso",
+      "details": "Entrada na área administrativa"
     }
   ]
 }
