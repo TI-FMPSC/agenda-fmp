@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T11:28:12.447Z",
+  "updatedAt": "2026-12-09T12:23:44.471Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11458,6 +11458,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 66 · Folhas A4 Padrão · quantidade 2 · saldo 5"
+    },
+    {
+      "id": "191c7b1f-9490-453f-b7a0-53dceb9ff740",
+      "timestamp": "2026-12-09T12:23:43.637Z",
+      "username": "ti@fmpsc.edu.br",
+      "name": "Tecnologia Da Informação",
+      "action": "Login Google realizado",
+      "module": "Acesso",
+      "details": "Acesso institucional aprovado"
     }
   ]
 }
