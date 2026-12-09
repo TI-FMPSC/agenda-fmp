@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-03T10:49:35.779Z",
-    "updatedAt": "2026-12-03T10:49:35.779Z",
+    "lastSync": "2026-12-09T11:28:14.628Z",
+    "updatedAt": "2026-12-09T11:28:14.628Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -388,14 +388,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 5,
-      "currentStock": 7,
+      "currentStock": 5,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 10X500 com 75 folhas - 75G | Marca: Chamex solutions | Tamanho/apresentação: 17 CAIXAS 10 RESMA COM 500 FOLHAS CADA",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-12-09"
     },
     {
       "id": "mat_esc_005",
@@ -8550,6 +8550,22 @@
       "notes": "1 LITRO PUSH PULL.",
       "createdBy": "amandafranca",
       "createdAt": "2026-12-03T10:49:34.936Z"
+    },
+    {
+      "id": "id_hdfe3ft4mxg1o2gg",
+      "materialId": "mat_esc_004",
+      "type": "saida",
+      "date": "2026-12-09",
+      "quantity": 2,
+      "unitCost": 0,
+      "previousStock": 7,
+      "newStock": 5,
+      "effect": -2,
+      "sector": "",
+      "document": "",
+      "notes": "UMA PARA ADMINISTRAÇÃO DISTRIBUIR E UMA UTILIZADA PELA COMISSÃO. Porém segundo o Leandro, não foi usado todas as resmas.",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-09T11:28:08.560Z"
     }
   ],
   "users": [],
