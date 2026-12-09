@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T01:29:13.284Z",
+  "updatedAt": "2026-12-09T11:12:54.376Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11422,6 +11422,15 @@
       "action": "Atualiza usuário administrativo",
       "module": "Usuários",
       "details": "root · root"
+    },
+    {
+      "id": "8f30749a-2f26-4c6a-8b65-fc359963c3aa",
+      "timestamp": "2026-12-09T11:12:52.451Z",
+      "username": "ti@fmpsc.edu.br",
+      "name": "Tecnologia Da Informação",
+      "action": "Login Google realizado",
+      "module": "Acesso",
+      "details": "Acesso institucional aprovado"
     }
   ]
 }
