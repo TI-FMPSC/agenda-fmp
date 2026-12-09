@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T13:22:02.434Z",
+  "updatedAt": "2026-12-09T13:22:29.989Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11485,6 +11485,15 @@
       "action": "Exclui agendamento",
       "module": "Agendamentos",
       "details": "BRINQUEDOTECA · Juliana C. Müller · 2026-12-09 · 19:00–22:00 · Auditório"
+    },
+    {
+      "id": "fbe510ca-3e62-4a44-8767-3fe593ca6810",
+      "timestamp": "2026-12-09T13:22:28.755Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Exclui agendamento",
+      "module": "Agendamentos",
+      "details": "APRESENTAÇÕES DE PROJETOS (CORADINI) · Clodomir Coradini · 2026-12-09 · 08:00–11:10 · Auditório"
     }
   ]
 }
