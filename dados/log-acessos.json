@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T12:23:44.471Z",
+  "updatedAt": "2026-12-09T13:20:38.300Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11464,6 +11464,15 @@
       "timestamp": "2026-12-09T12:23:43.637Z",
       "username": "ti@fmpsc.edu.br",
       "name": "Tecnologia Da Informação",
+      "action": "Login Google realizado",
+      "module": "Acesso",
+      "details": "Acesso institucional aprovado"
+    },
+    {
+      "id": "105ebe96-eeaf-41d8-b28e-7b81e350b29b",
+      "timestamp": "2026-12-09T13:20:37.644Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
       "action": "Login Google realizado",
       "module": "Acesso",
       "details": "Acesso institucional aprovado"
