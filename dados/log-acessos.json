@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T13:20:38.300Z",
+  "updatedAt": "2026-12-09T13:22:02.434Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11476,6 +11476,15 @@
       "action": "Login Google realizado",
       "module": "Acesso",
       "details": "Acesso institucional aprovado"
+    },
+    {
+      "id": "488d1adb-2cf1-49d6-bf2b-deaca2a77502",
+      "timestamp": "2026-12-09T13:22:01.720Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Exclui agendamento",
+      "module": "Agendamentos",
+      "details": "BRINQUEDOTECA · Juliana C. Müller · 2026-12-09 · 19:00–22:00 · Auditório"
     }
   ]
 }
