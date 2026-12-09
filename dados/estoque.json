@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-09T11:28:14.628Z",
-    "updatedAt": "2026-12-09T11:28:14.628Z",
+    "lastSync": "2026-12-09T11:30:37.871Z",
+    "updatedAt": "2026-12-09T11:30:37.871Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -3204,6 +3204,24 @@
       "expirationDate": "",
       "createdAt": "2026-11-26",
       "updatedAt": "2026-11-26"
+    },
+    {
+      "id": "id_hf68kpvrmxg1r8uk",
+      "code": "186",
+      "name": "Mouse",
+      "categoryId": "id_3yjpbg76muy466rh",
+      "unit": "UN",
+      "supplierId": "",
+      "locationId": "id_4kwagrwsmvfazjfn",
+      "minStock": 10,
+      "currentStock": 40,
+      "avgCost": 0,
+      "status": "active",
+      "barcode": "",
+      "description": "mouse com fio USB 1000 DPI 2M",
+      "expirationDate": "",
+      "createdAt": "2026-12-09",
+      "updatedAt": "2026-12-09"
     }
   ],
   "movements": [
@@ -8566,6 +8584,22 @@
       "notes": "UMA PARA ADMINISTRAÇÃO DISTRIBUIR E UMA UTILIZADA PELA COMISSÃO. Porém segundo o Leandro, não foi usado todas as resmas.",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-09T11:28:08.560Z"
+    },
+    {
+      "id": "id_ik0rgsrgmxg1r8uk",
+      "materialId": "id_hf68kpvrmxg1r8uk",
+      "type": "entrada",
+      "date": "2026-12-09",
+      "quantity": 40,
+      "unitCost": 0,
+      "previousStock": 0,
+      "newStock": 40,
+      "effect": 40,
+      "sector": "Estoque inicial",
+      "document": "",
+      "notes": "Lançamento automático do estoque inicial no cadastro.",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-09T11:30:36.812Z"
     }
   ],
   "users": [],
