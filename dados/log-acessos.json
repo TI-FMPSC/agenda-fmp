@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T01:28:42.393Z",
+  "updatedAt": "2026-12-09T01:29:13.284Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11413,6 +11413,15 @@
       "action": "Remove usuário administrativo",
       "module": "Usuários",
       "details": "teste · teste"
+    },
+    {
+      "id": "0956d05d-3293-4055-ac79-abc1a29cd12f",
+      "timestamp": "2026-12-09T01:29:12.044Z",
+      "username": "leandropickler",
+      "name": "Leandro Pickler",
+      "action": "Atualiza usuário administrativo",
+      "module": "Usuários",
+      "details": "root · root"
     }
   ]
 }
