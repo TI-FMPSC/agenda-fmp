@@ -982,24 +982,39 @@ function formatDate(d,opts={}){return new Intl.DateTimeFormat('pt-BR',opts).form
 function parseLocal(s){return new Date(s+'T12:00:00')}
 function readSession(){
  try{
-  const raw=sessionStorage.getItem(SESSION_KEY);if(!raw)return null;
-  if(raw.startsWith('{')){const s=JSON.parse(raw);if(!s?.username||!s?.expiresAt)return null;return s}
-  return {username:raw,loginAt:Date.now(),expiresAt:Date.now()+SESSION_DURATION_MS};
+  let raw=localStorage.getItem(SESSION_KEY);
+  const legacy=sessionStorage.getItem(SESSION_KEY);
+  if(!raw&&legacy){raw=legacy;localStorage.setItem(SESSION_KEY,legacy)}
+  if(legacy)sessionStorage.removeItem(SESSION_KEY);
+  if(!raw)return null;
+  const s=JSON.parse(raw);if(!s?.username||!Number.isFinite(Number(s.expiresAt)))return null;
+  return s;
  }catch{return null}
 }
+function writeSession(session){sessionStorage.removeItem(SESSION_KEY);localStorage.setItem(SESSION_KEY,JSON.stringify(session))}
+function clearSession(){sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY)}
+function sessionIdleExpired(session=readSession()){return !!session&&Date.now()>=Number(session.expiresAt||0)}
 function isLogged(){
- const s=readSession();if(!s)return false;
- if(googleAuthConfig().enabled&&googleAuthConfig().requireGoogle&&s.authProvider!=='google'&&!['leandropickler','root'].includes(String(s.username||'').toLowerCase())){sessionStorage.removeItem(SESSION_KEY);return false}
- if(s.authProvider==='google'&&(s.identityProvider!=='firebase'||!googleAuthConfig().enabled||firebaseVerifiedUid!==s.uid||Date.now()-firebaseVerifiedAt>120000))return false;
- if(Date.now()>=Number(s.expiresAt||0)){sessionStorage.removeItem(SESSION_KEY);return false}
+ const s=readSession();if(!s||sessionIdleExpired(s))return false;
+ if(googleAuthConfig().enabled&&googleAuthConfig().requireGoogle&&s.authProvider!=='google'&&!['leandropickler','root'].includes(String(s.username||'').toLowerCase()))return false;
+ if(s.authProvider==='google'&&(s.identityProvider!=='firebase'||!googleAuthConfig().enabled||firebaseVerifiedUid!==s.uid))return false;
  return true;
 }
 function currentUsername(){const s=readSession();return isLogged()?(s?.username||''):''}
-function startSession(username){const now=Date.now();sessionStorage.setItem(SESSION_KEY,JSON.stringify({username,loginAt:now,expiresAt:now+SESSION_DURATION_MS}))}
-function refreshSessionUsername(username){const s=readSession();if(!s)return;sessionStorage.setItem(SESSION_KEY,JSON.stringify({...s,username}))}
+function startSession(username){const now=Date.now();writeSession({username,loginAt:now,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS})}
+function refreshSessionUsername(username){const s=readSession();if(s)writeSession({...s,username})}
+function recordSessionActivity(event){
+ if(event&&event.isTrusted!==true)return;
+ const s=readSession(),now=Date.now();if(!s||sessionIdleExpired(s))return;
+ if(now-Number(s.lastActivityAt||s.loginAt||0)<15000)return;
+ writeSession({...s,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS});
+}
+for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart'])document.addEventListener(type,recordSessionActivity,{capture:true,passive:true});
+function trackStockSessionActivity(frame){frame.addEventListener('load',()=>{try{for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart'])frame.contentDocument.addEventListener(type,recordSessionActivity,{capture:true,passive:true})}catch{}})}
+window.addEventListener('storage',event=>{if(event.key!==SESSION_KEY)return;const s=readSession();if(!s||sessionIdleExpired(s))firebaseVerifiedUid='';if(pageRoute()==='#admin')route()});
 function sessionRemainingMs(){const s=readSession();return s?Math.max(0,Number(s.expiresAt||0)-Date.now()):0}
 function formatSessionRemaining(){const ms=sessionRemainingMs();const total=Math.ceil(ms/60000);if(total<=0)return 'expirada';const hours=Math.floor(total/60),minutes=total%60;return hours?`${hours}h${minutes?` ${minutes}min`:''}`:`${minutes} min`}
-function requestAdminLogin(){navigatePage(isLogged()?'#admin':'#login')}
+async function requestAdminLogin(){recordSessionActivity();if(readSession()?.authProvider==='google'&&!sessionIdleExpired())await verifyGoogleSession();navigatePage(isLogged()?'#admin':'#login')}
 function openPanelInNewTab(page){window.open(pageUrl(page),'_blank','noopener,noreferrer')}
 async function hashPassword(value){const bytes=new TextEncoder().encode(String(value));const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 
@@ -1101,8 +1116,11 @@ function navigatePage(page,replace=false,render=true){
  history[replace?'replaceState':'pushState'](null,'',pageUrl(page));
  if(render)route();
 }
-function route(){
+let sessionRouteGeneration=0;
+async function route(){
+ const generation=++sessionRouteGeneration;
  const hash=pageRoute()||(isLogged()?'#admin':'#login');
+ if(hash==='#admin'&&readSession()?.authProvider==='google'&&!sessionIdleExpired()){await verifyGoogleSession();if(generation!==sessionRouteGeneration)return;}
  if(location.hash||!new URL(location.href).searchParams.has('pagina'))navigatePage(hash,true,false);
  if(hash==='#painel'||hash==='#painel-labs')renderPublic();
  else if(hash==='#painel-salas')renderClassroomPublic();
@@ -1112,7 +1130,7 @@ function route(){
   renderLogin();
  }
 }
-window.addEventListener('popstate',route);
+window.addEventListener('popstate',event=>{recordSessionActivity(event);route()});
 window.addEventListener('hashchange',route);
 function logoMarkup(){return `<div class="logo"><img src="${escapeHtml(state.settings.logo||'assets/logo-fmp.svg')}" alt="Logomarca FMP"></div>`}
 
@@ -1154,7 +1172,7 @@ async function login(e){
   if(button&&document.body.contains(button)){button.disabled=false;button.textContent='Entrar no sistema'}
  }
 }
-async function logout(){await firebaseClearAuth().catch(()=>{});const username=currentUsername();await recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);sessionStorage.removeItem(SESSION_KEY);navigatePage('#login')}
+async function logout(){const username=currentUsername();const audit=recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);clearSession();await firebaseClearAuth().catch(()=>{});await audit;navigatePage('#login')}
 
 const loanCatalog=['Notebook','Mouse','Caixa de som','Microfone','Controle de ar-condicionado','Tesoura','Fita crepe','Durex','Extensão'];
 let loanBusy=false,loanRows=null,loanIdle=Promise.resolve(),loanSubmitting=false;
@@ -1353,7 +1371,7 @@ function renderStockModule(){
  const host=document.getElementById('adminContent');if(!host)return;
  host.style.maxWidth='none';host.style.padding='0';
  host.innerHTML='<div class="stock-module-wrap"><iframe id="stockFrame" class="stock-module-frame" title="Gestão de Estoque FMP"></iframe></div>';
- const frame=document.getElementById('stockFrame');frame.srcdoc=decodeStockEmbed();
+ const frame=document.getElementById('stockFrame');trackStockSessionActivity(frame);frame.srcdoc=decodeStockEmbed();
 }
 function syncStockModule(){
  try{const frame=document.getElementById('stockFrame');if(frame?.contentWindow?.loadFromGithub)frame.contentWindow.loadFromGithub();else toast('O módulo de estoque ainda está carregando.')}catch(e){toast('Não foi possível sincronizar o estoque agora.')}
@@ -1401,7 +1419,7 @@ function updateSessionBadge(){
 }
 function enforceSessionExpiry(){
  const hash=pageRoute()||'#login';
- if(hash==='#admin'&&!isLogged()){sessionStorage.removeItem(SESSION_KEY);navigatePage('#login');toast('Sua sessão de 4 horas expirou. Faça login novamente.');return}
+ if(sessionIdleExpired()){clearSession();firebaseClearAuth().catch(()=>{});if(hash==='#admin'){navigatePage('#login');toast('Sua sessão expirou após 4 horas sem atividade. Faça login novamente.')}return}
  updateSessionBadge();
 }
 function getWeekStart(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(12,0,0,0);return x}
@@ -2023,7 +2041,7 @@ async function firebaseAccessClient(){
  if(!firebaseClientPromise)firebaseClientPromise=(async()=>{
   const [appSdk,authSdk,dbSdk]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js')]);
   const app=appSdk.initializeApp(FMP_FIREBASE_CONFIG,'agenda-fmp-access'),auth=authSdk.getAuth(app),db=dbSdk.getFirestore(app);
-  await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);await auth.authStateReady();auth.languageCode='pt-BR';
+  await authSdk.setPersistence(auth,authSdk.browserLocalPersistence);await auth.authStateReady();auth.languageCode='pt-BR';
   return {...authSdk,...dbSdk,auth,db};
  })().catch(e=>{firebaseClientPromise=null;throw e});
  return firebaseTimed(firebaseClientPromise);
@@ -2057,24 +2075,36 @@ async function completeGoogleSignIn(){
   if(access.status!=='approved'){if(note)note.textContent=firebaseAccessStatusMessage(access.status);return;}
   const now=Date.now(),profile={id:'firebase:'+user.uid,username:user.email.toLowerCase(),name:user.displayName||access.name||user.email,role:'Administrador',active:true};
   firebaseVerifiedAt=now;firebaseVerifiedUid=user.uid;
-  sessionStorage.setItem(SESSION_KEY,JSON.stringify({username:profile.username,profile,authProvider:'google',identityProvider:'firebase',uid:user.uid,loginAt:now,expiresAt:now+SESSION_DURATION_MS}));
+  writeSession({username:profile.username,profile,authProvider:'google',identityProvider:'firebase',uid:user.uid,loginAt:now,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS});
   navigatePage('#admin',true,false);renderAdmin();recordAuditLog('Login Google realizado','Acesso','Acesso institucional aprovado').catch(()=>{});
  }catch(e){if(note)note.textContent=firebaseErrorMessage(e)}finally{firebaseLoginBusy=false;if(button&&document.body.contains(button))button.disabled=false}
 }
 async function firebaseClearAuth(){firebaseVerifiedAt=0;firebaseVerifiedUid='';if(firebaseClientPromise){const c=await firebaseAccessClient();await c.signOut(c.auth)}}
-async function verifyGoogleSession(){
- const session=readSession();if(session?.authProvider!=='google'||firebaseVerifyBusy)return;
- firebaseVerifyBusy=true;
+let firebaseVerificationPromise;
+function verifyGoogleSession(){
+ if(firebaseVerificationPromise)return firebaseVerificationPromise;
+ firebaseVerificationPromise=verifyGoogleSessionNow().finally(()=>{firebaseVerificationPromise=null});return firebaseVerificationPromise;
+}
+async function verifyGoogleSessionNow(){
+ const session=readSession();if(session?.authProvider!=='google')return isLogged();
  try{
-  if(session.identityProvider!=='firebase'||!googleAuthConfig().enabled||Date.now()>=Number(session.expiresAt||0))throw Error('Sua sessão expirou. Entre novamente.');
+  if(session.identityProvider!=='firebase'||!googleAuthConfig().enabled||sessionIdleExpired(session))throw Error('Sua sessão expirou após quatro horas sem atividade. Entre novamente.');
   const client=await firebaseAccessClient(),user=client.auth.currentUser;
   if(!user||user.uid!==session.uid||!firebaseIdentityAllowed(user))throw Error('Confirme novamente sua conta Google.');
   const access=await firebaseOwnAccess(client,user);
   if(access.status!=='approved')throw Error(firebaseAccessStatusMessage(access.status));
-  // Uma verificação iniciada antes do logout não pode restaurar a sessão anterior.
-  const current=readSession();if(current?.uid===session.uid&&current.loginAt===session.loginAt){firebaseVerifiedAt=Date.now();firebaseVerifiedUid=user.uid;}
- }catch(e){const current=readSession();if(current?.authProvider==='google'&&current.uid===session.uid&&current.loginAt===session.loginAt){firebaseVerifiedAt=0;firebaseVerifiedUid='';sessionStorage.removeItem(SESSION_KEY);navigatePage('#login');showLoginError(firebaseErrorMessage(e));}}
- finally{firebaseVerifyBusy=false}
+  const current=readSession();if(current?.uid===session.uid&&current.loginAt===session.loginAt&&!sessionIdleExpired(current)){firebaseVerifiedAt=Date.now();firebaseVerifiedUid=user.uid;return true}
+  return false;
+ }catch(e){
+  const current=readSession();
+  if(current?.authProvider==='google'&&current.uid===session.uid&&current.loginAt===session.loginAt){
+   const transient=['unavailable','deadline-exceeded','resource-exhausted','auth/network-request-failed'].includes(e.code)||/conexão com o Firebase demorou/i.test(e.message||'');
+   if(transient)return isLogged();
+   firebaseVerifiedAt=0;firebaseVerifiedUid='';clearSession();
+   if(pageRoute()==='#admin'){navigatePage('#login');showLoginError(firebaseErrorMessage(e))}
+  }
+  return false;
+ }
 }
 setInterval(verifyGoogleSession,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyGoogleSession()});
