@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-07T22:36:26.212Z",
+  "updatedAt": "2026-12-09T13:21:58.502Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12224,21 +12224,6 @@
       "status": "confirmed",
       "notes": "Apresentação TCC — Administração. Fonte: Bancas_2026.2.pdf. Duração padronizada confirmada: 30 minutos.",
       "importantEvent": false
-    },
-    {
-      "id": "cee7f178-103b-4aaf-8d06-5aa34c9a2fe1",
-      "spaceCategory": "lab",
-      "resourceId": "auditorio",
-      "featuredEvent": false,
-      "importantEvent": false,
-      "allDay": false,
-      "responsible": "Juliana C. Müller",
-      "purpose": "BRINQUEDOTECA",
-      "startTime": "19:00",
-      "endTime": "22:00",
-      "status": "confirmed",
-      "notes": "",
-      "date": "2026-12-09"
     },
     {
       "id": "tcc-2026-2-pedagogia-2026-12-09-02-1915",
