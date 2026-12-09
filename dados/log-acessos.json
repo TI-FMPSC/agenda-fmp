@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T01:26:54.099Z",
+  "updatedAt": "2026-12-09T01:28:18.759Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11386,6 +11386,15 @@
       "action": "Valida integração com GitHub",
       "module": "Configurações",
       "details": "TI-FMPSC/agenda-fmp · token com gravação confirmada"
+    },
+    {
+      "id": "41bcb3d4-9dd9-4510-884a-0514ea91e420",
+      "timestamp": "2026-12-09T01:28:18.024Z",
+      "username": "não autenticado",
+      "name": "Tecnologia Da Informação",
+      "action": "Logout realizado",
+      "module": "Acesso",
+      "details": "Saída da área administrativa"
     }
   ]
 }
