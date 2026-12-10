@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-09T19:08:17.717Z",
+  "updatedAt": "2026-12-10T11:14:26.146Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11534,6 +11534,15 @@
     {
       "id": "dc7feb16-fc5b-4d74-9bb4-7bb9fcd204b7",
       "timestamp": "2026-12-09T19:08:16.389Z",
+      "username": "ti@fmpsc.edu.br",
+      "name": "Tecnologia Da Informação",
+      "action": "Login Google realizado",
+      "module": "Acesso",
+      "details": "Acesso institucional aprovado"
+    },
+    {
+      "id": "31050612-5b78-43dd-87e5-37ae791f4f35",
+      "timestamp": "2026-12-10T11:14:21.036Z",
       "username": "ti@fmpsc.edu.br",
       "name": "Tecnologia Da Informação",
       "action": "Login Google realizado",
