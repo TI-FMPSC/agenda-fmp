@@ -982,24 +982,39 @@ function formatDate(d,opts={}){return new Intl.DateTimeFormat('pt-BR',opts).form
 function parseLocal(s){return new Date(s+'T12:00:00')}
 function readSession(){
  try{
-  const raw=sessionStorage.getItem(SESSION_KEY);if(!raw)return null;
-  if(raw.startsWith('{')){const s=JSON.parse(raw);if(!s?.username||!s?.expiresAt)return null;return s}
-  return {username:raw,loginAt:Date.now(),expiresAt:Date.now()+SESSION_DURATION_MS};
+  let raw=localStorage.getItem(SESSION_KEY);
+  const legacy=sessionStorage.getItem(SESSION_KEY);
+  if(!raw&&legacy){raw=legacy;localStorage.setItem(SESSION_KEY,legacy)}
+  if(legacy)sessionStorage.removeItem(SESSION_KEY);
+  if(!raw)return null;
+  const s=JSON.parse(raw);if(!s?.username||!Number.isFinite(Number(s.expiresAt)))return null;
+  return s;
  }catch{return null}
 }
+function writeSession(session){sessionStorage.removeItem(SESSION_KEY);localStorage.setItem(SESSION_KEY,JSON.stringify(session))}
+function clearSession(){sessionStorage.removeItem(SESSION_KEY);localStorage.removeItem(SESSION_KEY)}
+function sessionIdleExpired(session=readSession()){return !!session&&Date.now()>=Number(session.expiresAt||0)}
 function isLogged(){
- const s=readSession();if(!s)return false;
- if(googleAuthConfig().enabled&&googleAuthConfig().requireGoogle&&s.authProvider!=='google'&&!['leandropickler','root'].includes(String(s.username||'').toLowerCase())){sessionStorage.removeItem(SESSION_KEY);return false}
- if(s.authProvider==='google'&&(s.identityProvider!=='firebase'||!googleAuthConfig().enabled||firebaseVerifiedUid!==s.uid||Date.now()-firebaseVerifiedAt>120000))return false;
- if(Date.now()>=Number(s.expiresAt||0)){sessionStorage.removeItem(SESSION_KEY);return false}
+ const s=readSession();if(!s||sessionIdleExpired(s))return false;
+ if(googleAuthConfig().enabled&&googleAuthConfig().requireGoogle&&s.authProvider!=='google'&&!['leandropickler','root'].includes(String(s.username||'').toLowerCase()))return false;
+ if(s.authProvider==='google'&&(s.identityProvider!=='firebase'||!googleAuthConfig().enabled||firebaseVerifiedUid!==s.uid))return false;
  return true;
 }
 function currentUsername(){const s=readSession();return isLogged()?(s?.username||''):''}
-function startSession(username){const now=Date.now();sessionStorage.setItem(SESSION_KEY,JSON.stringify({username,loginAt:now,expiresAt:now+SESSION_DURATION_MS}))}
-function refreshSessionUsername(username){const s=readSession();if(!s)return;sessionStorage.setItem(SESSION_KEY,JSON.stringify({...s,username}))}
+function startSession(username){const now=Date.now();writeSession({username,loginAt:now,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS})}
+function refreshSessionUsername(username){const s=readSession();if(s)writeSession({...s,username})}
+function recordSessionActivity(event){
+ if(event&&event.isTrusted!==true)return;
+ const s=readSession(),now=Date.now();if(!s||sessionIdleExpired(s))return;
+ if(now-Number(s.lastActivityAt||s.loginAt||0)<15000)return;
+ writeSession({...s,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS});
+}
+for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart'])document.addEventListener(type,recordSessionActivity,{capture:true,passive:true});
+function trackStockSessionActivity(frame){frame.addEventListener('load',()=>{try{for(const type of ['pointerdown','pointermove','keydown','wheel','touchstart'])frame.contentDocument.addEventListener(type,recordSessionActivity,{capture:true,passive:true})}catch{}})}
+window.addEventListener('storage',event=>{if(event.key!==SESSION_KEY)return;const s=readSession();if(!s||sessionIdleExpired(s))firebaseVerifiedUid='';if(pageRoute()==='#admin')route()});
 function sessionRemainingMs(){const s=readSession();return s?Math.max(0,Number(s.expiresAt||0)-Date.now()):0}
 function formatSessionRemaining(){const ms=sessionRemainingMs();const total=Math.ceil(ms/60000);if(total<=0)return 'expirada';const hours=Math.floor(total/60),minutes=total%60;return hours?`${hours}h${minutes?` ${minutes}min`:''}`:`${minutes} min`}
-function requestAdminLogin(){navigatePage(isLogged()?'#admin':'#login')}
+async function requestAdminLogin(){recordSessionActivity();if(readSession()?.authProvider==='google'&&!sessionIdleExpired())await verifyGoogleSession();navigatePage(isLogged()?'#admin':'#login')}
 function openPanelInNewTab(page){window.open(pageUrl(page),'_blank','noopener,noreferrer')}
 async function hashPassword(value){const bytes=new TextEncoder().encode(String(value));const digest=await crypto.subtle.digest('SHA-256',bytes);return [...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('')}
 
@@ -1101,8 +1116,11 @@ function navigatePage(page,replace=false,render=true){
  history[replace?'replaceState':'pushState'](null,'',pageUrl(page));
  if(render)route();
 }
-function route(){
+let sessionRouteGeneration=0;
+async function route(){
+ const generation=++sessionRouteGeneration;
  const hash=pageRoute()||(isLogged()?'#admin':'#login');
+ if(hash==='#admin'&&readSession()?.authProvider==='google'&&!sessionIdleExpired()){await verifyGoogleSession();if(generation!==sessionRouteGeneration)return;}
  if(location.hash||!new URL(location.href).searchParams.has('pagina'))navigatePage(hash,true,false);
  if(hash==='#painel'||hash==='#painel-labs')renderPublic();
  else if(hash==='#painel-salas')renderClassroomPublic();
@@ -1112,7 +1130,7 @@ function route(){
   renderLogin();
  }
 }
-window.addEventListener('popstate',route);
+window.addEventListener('popstate',event=>{recordSessionActivity(event);route()});
 window.addEventListener('hashchange',route);
 function logoMarkup(){return `<div class="logo"><img src="${escapeHtml(state.settings.logo||'assets/logo-fmp.svg')}" alt="Logomarca FMP"></div>`}
 
@@ -1154,7 +1172,7 @@ async function login(e){
   if(button&&document.body.contains(button)){button.disabled=false;button.textContent='Entrar no sistema'}
  }
 }
-async function logout(){await firebaseClearAuth().catch(()=>{});const username=currentUsername();await recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);sessionStorage.removeItem(SESSION_KEY);navigatePage('#login')}
+async function logout(){const username=currentUsername();const audit=recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);clearSession();await firebaseClearAuth().catch(()=>{});await audit;navigatePage('#login')}
 
 const loanCatalog=['Notebook','Mouse','Caixa de som','Microfone','Controle de ar-condicionado','Tesoura','Fita crepe','Durex','Extensão'];
 let loanBusy=false,loanRows=null,loanIdle=Promise.resolve(),loanSubmitting=false;
@@ -1353,7 +1371,7 @@ function renderStockModule(){
  const host=document.getElementById('adminContent');if(!host)return;
  host.style.maxWidth='none';host.style.padding='0';
  host.innerHTML='<div class="stock-module-wrap"><iframe id="stockFrame" class="stock-module-frame" title="Gestão de Estoque FMP"></iframe></div>';
- const frame=document.getElementById('stockFrame');frame.srcdoc=decodeStockEmbed();
+ const frame=document.getElementById('stockFrame');trackStockSessionActivity(frame);frame.srcdoc=decodeStockEmbed();
 }
 function syncStockModule(){
  try{const frame=document.getElementById('stockFrame');if(frame?.contentWindow?.loadFromGithub)frame.contentWindow.loadFromGithub();else toast('O módulo de estoque ainda está carregando.')}catch(e){toast('Não foi possível sincronizar o estoque agora.')}
@@ -1401,7 +1419,7 @@ function updateSessionBadge(){
 }
 function enforceSessionExpiry(){
  const hash=pageRoute()||'#login';
- if(hash==='#admin'&&!isLogged()){sessionStorage.removeItem(SESSION_KEY);navigatePage('#login');toast('Sua sessão de 4 horas expirou. Faça login novamente.');return}
+ if(sessionIdleExpired()){clearSession();firebaseClearAuth().catch(()=>{});if(hash==='#admin'){navigatePage('#login');toast('Sua sessão expirou após 4 horas sem atividade. Faça login novamente.')}return}
  updateSessionBadge();
 }
 function getWeekStart(d){const x=new Date(d);const day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);x.setHours(12,0,0,0);return x}
@@ -1575,7 +1593,7 @@ function renderBookingList(){
 function renderSettings(){
  const gh=state.settings.github||{};
  document.getElementById('adminContent').innerHTML=`<div class="settings-grid"><section class="panel"><h3>Identidade do sistema</h3><div class="sub">Altere o nome, o título do painel e a logomarca.</div><div class="field"><label>Nome do sistema</label><input id="cfgAppName" value="${escapeHtml(state.settings.appName)}"></div><div class="field"><label>Título do painel dos laboratórios</label><input id="cfgPanelTitle" value="${escapeHtml(state.settings.panelTitle)}"></div><div class="field"><label>Título do painel das salas</label><input id="cfgClassroomPanelTitle" value="${escapeHtml(state.settings.classroomPanelTitle||'Painel de Salas de Aula')}"></div><div class="field"><label>Logomarca</label><input type="file" accept="image/png,image/jpeg,image/webp" onchange="loadLogo(event)"><img id="cfgLogoPreview" src="${escapeHtml(pendingLogo||state.settings.logo||'assets/logo-fmp.svg')}" alt="Prévia da logomarca" style="display:block;width:100px;height:100px;object-fit:contain;margin-top:10px;background:white;border:1px solid #dbe3ed;border-radius:9px"><div id="cfgLogoStatus" role="status" aria-live="polite" style="margin-top:8px;font-size:13px">Selecione a imagem e salve para publicar em todos os navegadores.</div></div><div class="field"><label>Atualização do painel (segundos)</label><input id="cfgRefresh" type="number" min="30" max="600" value="${Number(state.settings.publicRefreshSeconds)||60}"></div><button id="cfgSaveSettings" class="btn btn-primary" onclick="saveSettings()">Salvar configurações</button></section>
- <section class="panel"><h3>Período letivo</h3><div class="sub">Atualize a cada semestre. Novas reservas só podem ser criadas entre o início e o encerramento. Os agendamentos existentes são preservados. A grade de professores e salas deve ser revisada para o novo semestre.</div><div class="field"><label>Semestre</label><input id="cfgSemesterLabel" placeholder="Ex.: 2027/1" value="${escapeHtml(academicSemester().label||'')}"></div><div class="field"><label>Início das aulas</label><input id="cfgSemesterStart" type="date" required value="${escapeHtml(academicSemester().start||'')}"></div><div class="field"><label>Encerramento das aulas</label><input id="cfgSemesterEnd" type="date" required value="${escapeHtml(academicSemester().end||'')}"></div><button id="cfgSemesterSave" class="btn btn-primary" onclick="saveAcademicSemester()">Salvar período letivo</button><p id="cfgSemesterStatus" role="status" aria-live="polite">${validAcademicSemester()?'Período configurado: '+escapeHtml(semesterLabel()):'Configure as datas para liberar novos agendamentos.'}</p></section>
+ <section class="panel"><h3>Período letivo</h3><div class="sub">Atualize a cada semestre. Novas reservas só podem ser criadas entre o início e o encerramento. Os agendamentos existentes são preservados. A grade de professores e salas deve ser revisada para o novo semestre.</div><div class="field"><label>Semestre</label><input id="cfgSemesterLabel" readonly title="Calculado automaticamente pela data de início das aulas" placeholder="Ex.: 2027.1" value="${validAcademicSemester()?escapeHtml(semesterLabel()):''}"></div><div class="field"><label>Início das aulas</label><input id="cfgSemesterStart" type="date" onchange="updateAcademicSemesterLabel()" required value="${escapeHtml(academicSemester().start||'')}"></div><div class="field"><label>Encerramento das aulas</label><input id="cfgSemesterEnd" type="date" required value="${escapeHtml(academicSemester().end||'')}"></div><button id="cfgSemesterSave" class="btn btn-primary" onclick="saveAcademicSemester()">Salvar período letivo</button><p id="cfgSemesterStatus" role="status" aria-live="polite">${validAcademicSemester()?'Período configurado: '+escapeHtml(semesterLabel()):'Configure as datas para liberar novos agendamentos.'}</p></section>
  ${googleAuthPanel()}
  <section class="panel"><h3>Integração com GitHub</h3><div class="sub">O token fica somente neste navegador e nunca é gravado nos JSONs públicos.</div><div class="form-grid"><div class="field"><label>Proprietário</label><input id="ghOwner" value="${escapeHtml(gh.owner||'')}" placeholder="TI-FMPSC"></div><div class="field"><label>Repositório</label><input id="ghRepo" value="${escapeHtml(gh.repo||'')}" placeholder="agenda-fmp"></div><div class="field"><label>Branch</label><input id="ghBranch" value="${escapeHtml(gh.branch||'main')}" placeholder="main"></div><div class="field"><label>JSON de agendamentos</label><input id="ghPath" value="${escapeHtml(gh.path||'dados/agendamentos.json')}"></div><div class="field"><label>JSON da grade de salas</label><input id="ghGradePath" value="${escapeHtml(gh.gradePath||'dados/grade-salas.json')}"></div><div class="field"><label>JSON de usuários</label><input id="ghUsersPath" value="${escapeHtml(gh.usersPath||'dados/usuarios.json')}"></div><div class="field"><label>JSON do estoque</label><input id="ghStockPath" value="${escapeHtml(gh.stockPath||'dados/estoque.json')}"></div><div class="field"><label>JSON de veículos</label><input id="ghVehiclePath" value="${escapeHtml(gh.vehiclePath||'dados/carros.json')}"></div><div class="field"><label>JSON de logs</label><input id="ghLogPath" value="${escapeHtml(gh.logPath||'dados/log-acessos.json')}"></div><div class="field full"><label>Fine-grained token</label><input id="ghToken" type="password" value="${escapeHtml(githubToken())}" placeholder="github_pat_..."></div></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-primary" onclick="saveGithub()">Salvar conexão</button><button class="btn btn-secondary" onclick="testGithubConnection()">Testar conexão</button><button class="btn btn-secondary" onclick="syncFromGithub()">Baixar dados do GitHub</button></div><div class="alert alert-info" style="margin-top:14px;margin-bottom:0">Permissão necessária no token: <b>Contents = Read and write</b>, limitada ao repositório desta agenda.</div></section>
  <section class="panel"><h3>Espaços cadastrados</h3><div class="sub">Os cinco laboratórios e o auditório são fixos. Outros espaços são informados diretamente no novo agendamento.</div><div class="resource-list">${state.resources.map(r=>`<div class="resource-item"><span><span class="resource-dot"></span><span><strong>${escapeHtml(r.name)}</strong><br><small>${escapeHtml(r.type)}</small></span></span><span class="tag tag-blue">Ativo</span></div>`).join('')}</div></section>
@@ -1863,7 +1881,9 @@ function validAcademicSemester(period=academicSemester()){
  const valid=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')&&!Number.isNaN(parseLocal(d).getTime())&&localISO(parseLocal(d))===d;
  return valid(period.start)&&valid(period.end)&&period.start<=period.end&&period.start.slice(0,4)===period.end.slice(0,4);
 }
-function semesterLabel(){const p=academicSemester();return validAcademicSemester(p)?p.label||p.start.slice(0,4)+'/'+(Number(p.start.slice(5,7))<7?'1':'2'):'Semestre não configurado'}
+function calendarSemesterLabel(date=new Date()){return date.getFullYear()+'.'+(date.getMonth()<6?'1':'2')}
+function semesterLabel(){const p=academicSemester();return validAcademicSemester(p)?calendarSemesterLabel(parseLocal(p.start)):'Semestre não configurado'}
+function updateAcademicSemesterLabel(){const input=document.getElementById('cfgSemesterLabel'),start=document.getElementById('cfgSemesterStart')?.value;if(input)input.value=/^\d{4}-\d{2}-\d{2}$/.test(start||'')?calendarSemesterLabel(parseLocal(start)):''}
 function semesterBookingError(dates){
  const p=academicSemester();
  if(!validAcademicSemester(p))return 'Configure o início e o encerramento das aulas em Configurações → Período letivo antes de agendar.';
@@ -1874,7 +1894,7 @@ async function saveAcademicSemester(){
  const button=document.getElementById('cfgSemesterSave'),note=document.getElementById('cfgSemesterStatus');if(button.disabled)return;
  const period={label:document.getElementById('cfgSemesterLabel').value.trim(),start:document.getElementById('cfgSemesterStart').value,end:document.getElementById('cfgSemesterEnd').value};
  if(!validAcademicSemester(period)){note.textContent='Informe início e encerramento válidos, no mesmo ano.';return}
- if(!period.label)period.label=period.start.slice(0,4)+'/'+(Number(period.start.slice(5,7))<7?'1':'2');
+ period.label=calendarSemesterLabel(parseLocal(period.start));
  button.disabled=true;note.textContent='Salvando período letivo…';
  try{await publishSystemSettings({academicSemester:period});state.settings.academicSemester=period;saveState();note.textContent='Período letivo publicado. Agendamentos liberados dentro dessas datas.';toast('Período letivo salvo.')}catch(e){note.textContent='Não foi possível salvar: '+e.message}finally{button.disabled=false}
 }
@@ -1981,10 +2001,10 @@ function renderClassroomPublic(resetTimer=true){
  if(window.classroomAutoDate===undefined)window.classroomAutoDate=true;
  if(!window.classroomPeriod)window.classroomPeriod='auto';
  const selected=window.classroomAutoDate?new Date():(window.classroomDate||new Date());window.classroomDate=selected;
- document.getElementById('app').innerHTML=`<section class="classroom-page"><header class="public-header"><div class="public-brand">${logoMarkup()}<div><h1>${escapeHtml(state.settings.classroomPanelTitle||'Painel de Salas de Aula')}</h1><p>${escapeHtml(state.settings.appName)} · Grade ${semesterLabel()}</p></div></div><div class="public-clock"><strong id="clock">--:--</strong><span id="clockDate"></span></div></header>
+ document.getElementById('app').innerHTML=`<section class="classroom-page"><header class="public-header"><div class="public-brand">${logoMarkup()}<div><h1>${escapeHtml(state.settings.classroomPanelTitle||'Painel de Salas de Aula')}</h1><p>${escapeHtml(state.settings.appName)} · Grade ${calendarSemesterLabel(selected)}</p></div></div><div class="public-clock"><strong id="clock">--:--</strong><span id="clockDate"></span></div></header>
  <div class="public-toolbar"><div class="date-nav"><button class="icon-btn" onclick="moveClassroomDate(-1)">‹</button><button class="btn fullscreen-btn" onclick="goClassroomToday()">Hoje</button><button class="icon-btn" onclick="moveClassroomDate(1)">›</button><div class="date-label">${formatDate(selected,{weekday:'long',day:'2-digit',month:'long'})}</div></div><div class="classroom-periods"><button class="${window.classroomPeriod==='auto'?'active':''}" onclick="setClassroomPeriod('auto')">Automático</button>${CLASSROOM_PERIODS.map(p=>`<button class="${window.classroomPeriod===p.id?'active':''}" onclick="setClassroomPeriod('${p.id}')">${p.label}</button>`).join('')}</div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn fullscreen-btn" onclick="navigatePage('#painel-labs')">▦ Laboratórios</button><button class="btn fullscreen-btn" onclick="toggleFullscreen()">⛶ Tela cheia</button><button class="btn fullscreen-btn" onclick="requestAdminLogin()">Administrar</button></div></div>
  ${classroomBoard(selected,window.classroomPeriod)}
- <footer class="public-foot"><span>Grade semestral ${semesterLabel()} · alterações pontuais podem ser feitas pela administração</span><span id="publicSync" class="sync-note">Dados carregados</span></footer></section>`;
+ <footer class="public-foot"><span>Grade semestral ${calendarSemesterLabel(selected)} · alterações pontuais podem ser feitas pela administração</span><span id="publicSync" class="sync-note">Dados carregados</span></footer></section>`;
  updateClock();updatePublicSyncNote();scheduleClassroomMidnightRollover();scheduleClassroomPeriodTransition();clearInterval(window.publicTimer);
  if(resetTimer){clearInterval(window.classroomTimer);const seconds=Math.max(30,Number(state.settings.publicRefreshSeconds)||60);window.classroomTimer=setInterval(async()=>{updateClock();ensureClassroomCurrentDay();if(window.classroomAutoDate)await syncPublic(true);else renderClassroomPublic(false)},seconds*1000)}
 }
@@ -2002,7 +2022,7 @@ const FMP_ACCESS_ADMIN='ti@fmpsc.edu.br';
 let firebaseClientPromise,firebaseVerifiedAt=0,firebaseVerifiedUid='',firebaseLoginBusy=false,firebaseVerifyBusy=false;
 function googleAuthConfig(){const saved=state.settings.googleAuth;return {enabled:true,requireGoogle:true,...(saved?.provider==='firebase'?saved:{}),provider:'firebase'}}
 function localAccessAdministrator(){return ['leandropickler','root'].includes(currentUsername().toLowerCase())&&readSession()?.authProvider!=='google'}
-function googleAccessAdministrator(){return isLogged()&&readSession()?.identityProvider==='firebase'&&currentUsername().toLowerCase()===FMP_ACCESS_ADMIN}
+function googleAccessAdministrator(){return isLogged()&&readSession()?.identityProvider==='firebase'&&(currentUsername().toLowerCase()===FMP_ACCESS_ADMIN||firebaseApproverEmail===currentUsername().toLowerCase())}
 function accessAdministrator(){return localAccessAdministrator()||googleAccessAdministrator()}
 function firebaseIdentityAllowed(user){return !!user&&user.emailVerified===true&&/^[^@\s]+@fmpsc\.edu\.br$/i.test(user.email||'')&&user.providerData?.some(p=>p.providerId==='google.com')}
 function firebaseIsOwner(user){return firebaseIdentityAllowed(user)&&user.email.toLowerCase()===FMP_ACCESS_ADMIN}
@@ -2021,7 +2041,7 @@ async function firebaseAccessClient(){
  if(!firebaseClientPromise)firebaseClientPromise=(async()=>{
   const [appSdk,authSdk,dbSdk]=await Promise.all([import('https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js'),import('https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js'),import('https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js')]);
   const app=appSdk.initializeApp(FMP_FIREBASE_CONFIG,'agenda-fmp-access'),auth=authSdk.getAuth(app),db=dbSdk.getFirestore(app);
-  await authSdk.setPersistence(auth,authSdk.browserSessionPersistence);await auth.authStateReady();auth.languageCode='pt-BR';
+  await authSdk.setPersistence(auth,authSdk.browserLocalPersistence);await auth.authStateReady();auth.languageCode='pt-BR';
   return {...authSdk,...dbSdk,auth,db};
  })().catch(e=>{firebaseClientPromise=null;throw e});
  return firebaseTimed(firebaseClientPromise);
@@ -2036,7 +2056,7 @@ async function firebaseGooglePopup(client){
 async function firebaseOwnAccess(client,user,create=false){
  if(!firebaseIdentityAllowed(user))throw Error('Use uma conta Google institucional @fmpsc.edu.br.');
  const ref=client.doc(client.db,'accessRequests',user.uid),snap=await firebaseTimed(client.getDocFromServer(ref));
- if(firebaseIsOwner(user))return {status:'approved',name:user.displayName||'Administração FMP',email:user.email};
+ if(await firebaseIsApprover(client,user))return {status:'approved',name:user.displayName||'Administração FMP',email:user.email};
  if(snap.exists())return snap.data();
  if(!create)return {status:'missing'};
  const row={name:(user.displayName||user.email).slice(0,160),email:user.email,status:'pending',createdAt:client.serverTimestamp()};
@@ -2055,24 +2075,36 @@ async function completeGoogleSignIn(){
   if(access.status!=='approved'){if(note)note.textContent=firebaseAccessStatusMessage(access.status);return;}
   const now=Date.now(),profile={id:'firebase:'+user.uid,username:user.email.toLowerCase(),name:user.displayName||access.name||user.email,role:'Administrador',active:true};
   firebaseVerifiedAt=now;firebaseVerifiedUid=user.uid;
-  sessionStorage.setItem(SESSION_KEY,JSON.stringify({username:profile.username,profile,authProvider:'google',identityProvider:'firebase',uid:user.uid,loginAt:now,expiresAt:now+SESSION_DURATION_MS}));
+  writeSession({username:profile.username,profile,authProvider:'google',identityProvider:'firebase',uid:user.uid,loginAt:now,lastActivityAt:now,expiresAt:now+SESSION_DURATION_MS});
   navigatePage('#admin',true,false);renderAdmin();recordAuditLog('Login Google realizado','Acesso','Acesso institucional aprovado').catch(()=>{});
  }catch(e){if(note)note.textContent=firebaseErrorMessage(e)}finally{firebaseLoginBusy=false;if(button&&document.body.contains(button))button.disabled=false}
 }
-async function firebaseClearAuth(){firebaseVerifiedAt=0;firebaseVerifiedUid='';if(firebaseClientPromise){const c=await firebaseAccessClient();await c.signOut(c.auth)}}
-async function verifyGoogleSession(){
- const session=readSession();if(session?.authProvider!=='google'||firebaseVerifyBusy)return;
- firebaseVerifyBusy=true;
+async function firebaseClearAuth(){firebaseApproverEmail='';firebaseVerifiedAt=0;firebaseVerifiedUid='';if(firebaseClientPromise){const c=await firebaseAccessClient();await c.signOut(c.auth)}}
+let firebaseVerificationPromise;
+function verifyGoogleSession(){
+ if(firebaseVerificationPromise)return firebaseVerificationPromise;
+ firebaseVerificationPromise=verifyGoogleSessionNow().finally(()=>{firebaseVerificationPromise=null});return firebaseVerificationPromise;
+}
+async function verifyGoogleSessionNow(){
+ const session=readSession();if(session?.authProvider!=='google')return isLogged();
  try{
-  if(session.identityProvider!=='firebase'||!googleAuthConfig().enabled||Date.now()>=Number(session.expiresAt||0))throw Error('Sua sessão expirou. Entre novamente.');
+  if(session.identityProvider!=='firebase'||!googleAuthConfig().enabled||sessionIdleExpired(session))throw Error('Sua sessão expirou após quatro horas sem atividade. Entre novamente.');
   const client=await firebaseAccessClient(),user=client.auth.currentUser;
   if(!user||user.uid!==session.uid||!firebaseIdentityAllowed(user))throw Error('Confirme novamente sua conta Google.');
   const access=await firebaseOwnAccess(client,user);
   if(access.status!=='approved')throw Error(firebaseAccessStatusMessage(access.status));
-  // Uma verificação iniciada antes do logout não pode restaurar a sessão anterior.
-  const current=readSession();if(current?.uid===session.uid&&current.loginAt===session.loginAt){firebaseVerifiedAt=Date.now();firebaseVerifiedUid=user.uid;}
- }catch(e){const current=readSession();if(current?.authProvider==='google'&&current.uid===session.uid&&current.loginAt===session.loginAt){firebaseVerifiedAt=0;firebaseVerifiedUid='';sessionStorage.removeItem(SESSION_KEY);navigatePage('#login');showLoginError(firebaseErrorMessage(e));}}
- finally{firebaseVerifyBusy=false}
+  const current=readSession();if(current?.uid===session.uid&&current.loginAt===session.loginAt&&!sessionIdleExpired(current)){firebaseVerifiedAt=Date.now();firebaseVerifiedUid=user.uid;return true}
+  return false;
+ }catch(e){
+  const current=readSession();
+  if(current?.authProvider==='google'&&current.uid===session.uid&&current.loginAt===session.loginAt){
+   const transient=['unavailable','deadline-exceeded','resource-exhausted','auth/network-request-failed'].includes(e.code)||/conexão com o Firebase demorou/i.test(e.message||'');
+   if(transient)return isLogged();
+   firebaseVerifiedAt=0;firebaseVerifiedUid='';clearSession();
+   if(pageRoute()==='#admin'){navigatePage('#login');showLoginError(firebaseErrorMessage(e))}
+  }
+  return false;
+ }
 }
 setInterval(verifyGoogleSession,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verifyGoogleSession()});
@@ -2080,18 +2112,62 @@ function googleAuthPanel(){
  const g=googleAuthConfig();if(!accessAdministrator())return '<section class="panel"><h3>Acesso com Google</h3><p>Solicitações de acesso são revisadas pela administração da FMP.</p></section>';
  setTimeout(()=>firebaseAccessClient().catch(()=>{}),0);
  const root=localAccessAdministrator()?`<h4>Usuário root</h4><p>Defina uma senha exclusiva para o acesso local de recuperação.</p><div class="form-grid"><label class="field">Sua senha administrativa atual<input id="rootAdminPassword" type="password" autocomplete="current-password"></label><label class="field">Nova senha do root (mínimo 12 caracteres)<input id="rootNewPassword" type="password" autocomplete="new-password"></label><label class="field">Confirmar senha do root<input id="rootConfirmPassword" type="password" autocomplete="new-password"></label></div><button class="btn btn-secondary" onclick="configureRootAccount()">Definir senha do root</button>`:'';
- return `<section class="panel" style="grid-column:1/-1"><h3>Acesso com Google</h3><p>Contas @fmpsc.edu.br solicitam acesso no primeiro login e aguardam aprovação. O token de gravação continua nas Configurações do sistema.</p><label><input id="cfgGoogleEnabled" type="checkbox" ${g.enabled?'checked':''}> Permitir entrada com Google</label><p><label><input id="cfgGoogleRequired" type="checkbox" ${g.requireGoogle?'checked':''}> Exigir Google para os demais usuários (leandropickler e root mantêm o login com senha)</label></p><button class="btn btn-primary" onclick="saveGoogleAuthConfig()">Salvar acesso Google</button><p id="googleConfigStatus" role="status">Firebase conectado ao projeto Agenda FMP. Plano Spark.</p>${root}<h4>Solicitações de acesso institucional</h4><p>Para consultar e decidir acessos, confirme a conta Google de administração <strong>ti@fmpsc.edu.br</strong>. Seu login local continua disponível.</p><button id="googleRequestsButton" class="btn btn-secondary" onclick="loadGoogleAccessRequests()">Consultar solicitações</button><div id="googleRequests" style="margin-top:14px" role="status" aria-live="polite">Clique para consultar os pedidos.</div></section>`;
+ const principal=localAccessAdministrator()||googleAccessOwner();
+ const controls=principal?`<label><input id="cfgGoogleEnabled" type="checkbox" ${g.enabled?'checked':''}> Permitir entrada com Google</label><p><label><input id="cfgGoogleRequired" type="checkbox" ${g.requireGoogle?'checked':''}> Exigir Google para os demais usuários (leandropickler e root mantêm o login com senha)</label></p><button class="btn btn-primary" onclick="saveGoogleAuthConfig()">Salvar acesso Google</button><p id="googleConfigStatus" role="status">Firebase conectado ao projeto Agenda FMP. Plano Spark.</p>${root}`:'';
+ return `<section class="panel" style="grid-column:1/-1"><h3>Acesso com Google</h3><p>Contas @fmpsc.edu.br solicitam acesso no primeiro login e aguardam aprovação. O token de gravação continua nas Configurações do sistema.</p>${controls}<h4>Solicitações de acesso institucional</h4><p>Confirme sua conta Google aprovadora para consultar e decidir acessos. A conta principal é <strong>ti@fmpsc.edu.br</strong>.</p><button id="googleRequestsButton" class="btn btn-secondary" onclick="loadGoogleAccessRequests()">Consultar solicitações</button><div id="googleRequests" style="margin-top:14px" role="status" aria-live="polite">Clique para consultar os pedidos.</div>${principal?googleApproversMarkup():''}</section>`;
 }
-async function firebaseAdminClient(){
- if(!accessAdministrator())throw Error('Entre como Leandro, root ou administração Google para revisar acessos.');
+let firebaseApproverEmail='';
+async function firebaseIsApprover(client,user){
+ if(!firebaseIdentityAllowed(user)){firebaseApproverEmail='';return false}
+ const email=user.email.toLowerCase();
+ if(firebaseIsOwner(user)){firebaseApproverEmail=email;return true}
+ const snap=await firebaseTimed(client.getDocFromServer(client.doc(client.db,'accessApprovers',email)));
+ const allowed=snap.exists()&&snap.data().active===true&&snap.data().email===email;
+ firebaseApproverEmail=allowed?email:'';return allowed;
+}
+function googleAccessOwner(){return isLogged()&&readSession()?.identityProvider==='firebase'&&currentUsername().toLowerCase()===FMP_ACCESS_ADMIN}
+async function firebaseAdminClient(requireOwner=false){
+ if(!accessAdministrator())throw Error('Entre como Leandro, root ou uma conta aprovadora para revisar acessos.');
  const client=await firebaseAccessClient();let user=client.auth.currentUser;
- if(!firebaseIsOwner(user))user=await firebaseGooglePopup(client);
- if(!firebaseIsOwner(user))throw Error('Selecione a conta de administração ti@fmpsc.edu.br para revisar acessos.');
+ let allowed=requireOwner?firebaseIsOwner(user):await firebaseIsApprover(client,user);
+ if(!allowed){user=await firebaseGooglePopup(client);allowed=requireOwner?firebaseIsOwner(user):await firebaseIsApprover(client,user)}
+ if(!allowed)throw Error(requireOwner?'Somente ti@fmpsc.edu.br pode cadastrar ou remover aprovadores.':'Esta conta Google não tem permissão para aprovar acessos.');
  return client;
 }
+function googleApproversMarkup(){return `<h4>Contas que aprovam acessos</h4><p>A conta TI pode cadastrar outros aprovadores. Eles poderão aprovar, recusar e revogar acessos, mas não poderão adicionar novos aprovadores.</p><button class="btn btn-secondary" type="button" id="googleApproversToggle" aria-expanded="false" aria-controls="googleApproversPanel" onclick="toggleGoogleApprovers()">Gerenciar aprovadores</button><div id="googleApproversPanel" hidden style="margin-top:16px"><form onsubmit="saveGoogleApprover(event)"><label class="field" for="googleApproverEmail">E-mail institucional do aprovador<input id="googleApproverEmail" type="email" required autocomplete="email" placeholder="nome@fmpsc.edu.br"></label><button class="btn btn-primary" type="submit">Adicionar aprovador</button></form><p id="googleApproverStatus" role="status" aria-live="polite"></p><button class="btn btn-secondary" type="button" id="googleApproversRefresh" onclick="loadGoogleApprovers()">Atualizar lista de aprovadores</button><div id="googleApproverList" style="margin-top:12px"></div></div>`}
+async function toggleGoogleApprovers(){const panel=document.getElementById('googleApproversPanel'),button=document.getElementById('googleApproversToggle');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await loadGoogleApprovers()}
+async function loadGoogleApprovers(){
+ const list=document.getElementById('googleApproverList'),note=document.getElementById('googleApproverStatus'),button=document.getElementById('googleApproversRefresh');if(button?.disabled)return;if(button)button.disabled=true;
+ try{note.textContent='Confirmando administração principal…';const client=await firebaseAdminClient(true),snap=await firebaseTimed(client.getDocsFromServer(client.collection(client.db,'accessApprovers')));
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.email).localeCompare(String(b.email)));
+ list.innerHTML=`<div class="user-item"><div><strong>ti@fmpsc.edu.br</strong><br><small>Administração principal · acesso permanente</small></div></div>`+rows.filter(r=>r.email!==FMP_ACCESS_ADMIN).map(r=>`<div class="user-item"><div><strong>${escapeHtml(r.email)}</strong><br><small>${r.active?'Aprovador ativo':'Permissão de aprovador removida'}</small></div><button type="button" class="btn ${r.active?'btn-danger':'btn-success'}" data-email="${escapeHtml(r.email)}" onclick="setGoogleApproverStatus(this,${r.active?'false':'true'})">${r.active?'Remover permissão':'Reativar aprovador'}</button></div>`).join('');
+ note.textContent='Lista atualizada. Remover a função de aprovador não exclui a conta nem os registros anteriores.';
+ }catch(e){note.textContent=firebaseErrorMessage(e)}finally{if(button&&document.body.contains(button))button.disabled=false}
+}
+async function writeGoogleApprover(client,email,active){
+ email=String(email||'').trim().toLowerCase();
+ if(!/^[^@\s/]+@fmpsc\.edu\.br$/.test(email))throw Error('Informe um e-mail @fmpsc.edu.br válido.');
+ if(email===FMP_ACCESS_ADMIN)throw Error('A conta TI já é a administração principal e não pode ser removida.');
+ if(!firebaseIsOwner(client.auth.currentUser))throw Error('Somente ti@fmpsc.edu.br pode gerenciar aprovadores.');
+ const ref=client.doc(client.db,'accessApprovers',email);
+ await firebaseTimed(client.runTransaction(client.db,async transaction=>{const snap=await transaction.get(ref);const changes={active,updatedAt:client.serverTimestamp(),updatedBy:client.auth.currentUser.email};if(snap.exists())transaction.update(ref,changes);else{if(!active)throw Error('Aprovador não encontrado.');transaction.set(ref,{email,createdAt:client.serverTimestamp(),...changes})}}));
+}
+async function saveGoogleApprover(event){
+ event.preventDefault();const note=document.getElementById('googleApproverStatus'),input=document.getElementById('googleApproverEmail'),button=event.submitter||event.target.querySelector('button[type="submit"]');if(button?.disabled)return;
+ const email=input.value.trim().toLowerCase();if(!/^[^@\s/]+@fmpsc\.edu\.br$/.test(email)){note.textContent='Informe um e-mail @fmpsc.edu.br válido.';return}
+ if(!confirm('Permitir que '+email+' entre no sistema e aprove, recuse ou revogue acessos de outras contas?'))return;
+ if(button)button.disabled=true;
+ try{const client=await firebaseAdminClient(true);await writeGoogleApprover(client,email,true);input.value='';toast('Conta aprovadora cadastrada.');await loadGoogleApprovers()}catch(e){note.textContent=firebaseErrorMessage(e)}finally{if(button&&document.body.contains(button))button.disabled=false}
+}
+async function setGoogleApproverStatus(button,active){
+ if(button.disabled)return;const email=button.dataset.email;
+ if(!confirm((active?'Reativar':'Remover')+' a permissão de aprovador de '+email+'?'))return;button.disabled=true;
+ try{const client=await firebaseAdminClient(true);await writeGoogleApprover(client,email,active);toast('Permissão de aprovador atualizada.');await loadGoogleApprovers()}catch(e){document.getElementById('googleApproverStatus').textContent=firebaseErrorMessage(e)}finally{if(document.body.contains(button))button.disabled=false}
+}
+
 async function saveGoogleAuthConfig(){
  const note=document.getElementById('googleConfigStatus');
- try{if(!accessAdministrator())throw Error('Somente a administração pode configurar o acesso.');
+ try{if(!localAccessAdministrator()&&!googleAccessOwner())throw Error('Somente a administração principal pode configurar o acesso.');
  const config={provider:'firebase',enabled:document.getElementById('cfgGoogleEnabled').checked,requireGoogle:document.getElementById('cfgGoogleRequired').checked};
  if(!config.enabled&&config.requireGoogle)throw Error('Ative o Google ou desmarque a exigência para os demais usuários.');
  await publishSystemSettings({googleAuth:config});state.settings.googleAuth=config;saveState();note.textContent='Configuração de acesso publicada.';
