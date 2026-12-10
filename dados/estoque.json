@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T14:07:55.873Z",
-    "updatedAt": "2026-12-10T14:07:55.873Z",
+    "lastSync": "2026-12-10T14:09:13.328Z",
+    "updatedAt": "2026-12-10T14:09:13.328Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -388,14 +388,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 5,
-      "currentStock": 5,
+      "currentStock": 3,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 10X500 com 75 folhas - 75G | Marca: Chamex solutions | Tamanho/apresentação: 17 CAIXAS 10 RESMA COM 500 FOLHAS CADA",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-12-09"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_esc_005",
@@ -9000,6 +9000,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T14:07:54.798Z"
+    },
+    {
+      "id": "id_axk6r465mxhmuyk5",
+      "materialId": "mat_esc_004",
+      "type": "saida",
+      "date": "2026-12-08",
+      "quantity": 2,
+      "unitCost": 0,
+      "previousStock": 5,
+      "newStock": 3,
+      "effect": -2,
+      "sector": "Juarez",
+      "document": "",
+      "notes": "comissão",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T14:09:08.213Z"
     }
   ],
   "users": [],
