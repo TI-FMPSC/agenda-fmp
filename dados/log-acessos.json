@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T13:00:56.075Z",
+  "updatedAt": "2026-12-10T13:43:20.857Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11566,6 +11566,15 @@
       "action": "Valida integração com GitHub",
       "module": "Configurações",
       "details": "TI-FMPSC/agenda-fmp · token com gravação confirmada"
+    },
+    {
+      "id": "08b23d5d-27d0-485e-a1fd-8bc223977e07",
+      "timestamp": "2026-12-10T13:43:19.649Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 11 · Amaciante de Roupas · quantidade 1 · saldo 38"
     }
   ]
 }
