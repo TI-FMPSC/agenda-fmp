@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T22:31:25.334Z",
+  "updatedAt": "2026-12-10T22:33:59.980Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11665,6 +11665,15 @@
       "action": "Cria agendamento",
       "module": "Agendamentos",
       "details": "EMPRESA JÚNIOR · Leonardo C. Chaves · 2026-12-12 · 09:00–18:00 · Laboratório 05"
+    },
+    {
+      "id": "d41aa397-38ae-4e25-a918-4fabaa8dd66e",
+      "timestamp": "2026-12-10T22:33:57.004Z",
+      "username": "andrea.moreira@fmpsc.edu.br",
+      "name": "Andrea Kochela Moreira",
+      "action": "Cria agendamento",
+      "module": "Agendamentos",
+      "details": "CONFRATERNIZAÇÃO EMPRESA JUNIOR · Leonardo C. Chaves · 2026-12-12 · 09:00–18:00 · Sala 16"
     }
   ]
 }
