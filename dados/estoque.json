@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:31:26.461Z",
-    "updatedAt": "2026-12-10T13:31:26.461Z",
+    "lastSync": "2026-12-10T13:31:56.615Z",
+    "updatedAt": "2026-12-10T13:31:56.615Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1936,7 +1936,7 @@
       "supplierId": "id_g6197bf2mwkln8zu",
       "locationId": "id_7t187xi9mumny3mz",
       "minStock": 200,
-      "currentStock": 589,
+      "currentStock": 573,
       "avgCost": "",
       "status": "active",
       "barcode": "",
@@ -8648,6 +8648,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:31:25.527Z"
+    },
+    {
+      "id": "id_dyka37w7mxhlj3n0",
+      "materialId": "mat_lim_032",
+      "type": "saida",
+      "date": "2026-12-04",
+      "quantity": 16,
+      "unitCost": 0,
+      "previousStock": 589,
+      "newStock": 573,
+      "effect": -16,
+      "sector": "VIVI",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:31:55.308Z"
     }
   ],
   "users": [],
