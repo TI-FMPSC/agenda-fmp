@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-10T22:31:21.681Z",
+  "updatedAt": "2026-12-10T22:33:49.661Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12640,6 +12640,22 @@
       "allDay": false,
       "responsible": "Leonardo C. Chaves",
       "purpose": "EMPRESA JÚNIOR",
+      "startTime": "09:00",
+      "endTime": "18:00",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "7532a4f7-5df2-4261-bffc-1446ceae9b46",
+      "spaceCategory": "classroom",
+      "resourceId": "custom:sala-16",
+      "customSpaceName": "Sala 16",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "Leonardo C. Chaves",
+      "purpose": "CONFRATERNIZAÇÃO EMPRESA JUNIOR",
       "startTime": "09:00",
       "endTime": "18:00",
       "status": "confirmed",
