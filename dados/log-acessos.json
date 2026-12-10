@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T18:58:44.266Z",
+  "updatedAt": "2026-12-10T22:31:25.334Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11656,6 +11656,15 @@
       "action": "Login Google realizado",
       "module": "Acesso",
       "details": "Acesso institucional aprovado"
+    },
+    {
+      "id": "4e9c9347-753b-4885-8a73-ac7cd9a879fc",
+      "timestamp": "2026-12-10T22:31:24.429Z",
+      "username": "andrea.moreira@fmpsc.edu.br",
+      "name": "Andrea Kochela Moreira",
+      "action": "Cria agendamento",
+      "module": "Agendamentos",
+      "details": "EMPRESA JÚNIOR · Leonardo C. Chaves · 2026-12-12 · 09:00–18:00 · Laboratório 05"
     }
   ]
 }
