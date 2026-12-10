@@ -2022,7 +2022,7 @@ const FMP_ACCESS_ADMIN='ti@fmpsc.edu.br';
 let firebaseClientPromise,firebaseVerifiedAt=0,firebaseVerifiedUid='',firebaseLoginBusy=false,firebaseVerifyBusy=false;
 function googleAuthConfig(){const saved=state.settings.googleAuth;return {enabled:true,requireGoogle:true,...(saved?.provider==='firebase'?saved:{}),provider:'firebase'}}
 function localAccessAdministrator(){return ['leandropickler','root'].includes(currentUsername().toLowerCase())&&readSession()?.authProvider!=='google'}
-function googleAccessAdministrator(){return isLogged()&&readSession()?.identityProvider==='firebase'&&currentUsername().toLowerCase()===FMP_ACCESS_ADMIN}
+function googleAccessAdministrator(){return isLogged()&&readSession()?.identityProvider==='firebase'&&(currentUsername().toLowerCase()===FMP_ACCESS_ADMIN||firebaseApproverEmail===currentUsername().toLowerCase())}
 function accessAdministrator(){return localAccessAdministrator()||googleAccessAdministrator()}
 function firebaseIdentityAllowed(user){return !!user&&user.emailVerified===true&&/^[^@\s]+@fmpsc\.edu\.br$/i.test(user.email||'')&&user.providerData?.some(p=>p.providerId==='google.com')}
 function firebaseIsOwner(user){return firebaseIdentityAllowed(user)&&user.email.toLowerCase()===FMP_ACCESS_ADMIN}
@@ -2056,7 +2056,7 @@ async function firebaseGooglePopup(client){
 async function firebaseOwnAccess(client,user,create=false){
  if(!firebaseIdentityAllowed(user))throw Error('Use uma conta Google institucional @fmpsc.edu.br.');
  const ref=client.doc(client.db,'accessRequests',user.uid),snap=await firebaseTimed(client.getDocFromServer(ref));
- if(firebaseIsOwner(user))return {status:'approved',name:user.displayName||'Administração FMP',email:user.email};
+ if(await firebaseIsApprover(client,user))return {status:'approved',name:user.displayName||'Administração FMP',email:user.email};
  if(snap.exists())return snap.data();
  if(!create)return {status:'missing'};
  const row={name:(user.displayName||user.email).slice(0,160),email:user.email,status:'pending',createdAt:client.serverTimestamp()};
@@ -2079,7 +2079,7 @@ async function completeGoogleSignIn(){
   navigatePage('#admin',true,false);renderAdmin();recordAuditLog('Login Google realizado','Acesso','Acesso institucional aprovado').catch(()=>{});
  }catch(e){if(note)note.textContent=firebaseErrorMessage(e)}finally{firebaseLoginBusy=false;if(button&&document.body.contains(button))button.disabled=false}
 }
-async function firebaseClearAuth(){firebaseVerifiedAt=0;firebaseVerifiedUid='';if(firebaseClientPromise){const c=await firebaseAccessClient();await c.signOut(c.auth)}}
+async function firebaseClearAuth(){firebaseApproverEmail='';firebaseVerifiedAt=0;firebaseVerifiedUid='';if(firebaseClientPromise){const c=await firebaseAccessClient();await c.signOut(c.auth)}}
 let firebaseVerificationPromise;
 function verifyGoogleSession(){
  if(firebaseVerificationPromise)return firebaseVerificationPromise;
@@ -2112,18 +2112,62 @@ function googleAuthPanel(){
  const g=googleAuthConfig();if(!accessAdministrator())return '<section class="panel"><h3>Acesso com Google</h3><p>Solicitações de acesso são revisadas pela administração da FMP.</p></section>';
  setTimeout(()=>firebaseAccessClient().catch(()=>{}),0);
  const root=localAccessAdministrator()?`<h4>Usuário root</h4><p>Defina uma senha exclusiva para o acesso local de recuperação.</p><div class="form-grid"><label class="field">Sua senha administrativa atual<input id="rootAdminPassword" type="password" autocomplete="current-password"></label><label class="field">Nova senha do root (mínimo 12 caracteres)<input id="rootNewPassword" type="password" autocomplete="new-password"></label><label class="field">Confirmar senha do root<input id="rootConfirmPassword" type="password" autocomplete="new-password"></label></div><button class="btn btn-secondary" onclick="configureRootAccount()">Definir senha do root</button>`:'';
- return `<section class="panel" style="grid-column:1/-1"><h3>Acesso com Google</h3><p>Contas @fmpsc.edu.br solicitam acesso no primeiro login e aguardam aprovação. O token de gravação continua nas Configurações do sistema.</p><label><input id="cfgGoogleEnabled" type="checkbox" ${g.enabled?'checked':''}> Permitir entrada com Google</label><p><label><input id="cfgGoogleRequired" type="checkbox" ${g.requireGoogle?'checked':''}> Exigir Google para os demais usuários (leandropickler e root mantêm o login com senha)</label></p><button class="btn btn-primary" onclick="saveGoogleAuthConfig()">Salvar acesso Google</button><p id="googleConfigStatus" role="status">Firebase conectado ao projeto Agenda FMP. Plano Spark.</p>${root}<h4>Solicitações de acesso institucional</h4><p>Para consultar e decidir acessos, confirme a conta Google de administração <strong>ti@fmpsc.edu.br</strong>. Seu login local continua disponível.</p><button id="googleRequestsButton" class="btn btn-secondary" onclick="loadGoogleAccessRequests()">Consultar solicitações</button><div id="googleRequests" style="margin-top:14px" role="status" aria-live="polite">Clique para consultar os pedidos.</div></section>`;
+ const principal=localAccessAdministrator()||googleAccessOwner();
+ const controls=principal?`<label><input id="cfgGoogleEnabled" type="checkbox" ${g.enabled?'checked':''}> Permitir entrada com Google</label><p><label><input id="cfgGoogleRequired" type="checkbox" ${g.requireGoogle?'checked':''}> Exigir Google para os demais usuários (leandropickler e root mantêm o login com senha)</label></p><button class="btn btn-primary" onclick="saveGoogleAuthConfig()">Salvar acesso Google</button><p id="googleConfigStatus" role="status">Firebase conectado ao projeto Agenda FMP. Plano Spark.</p>${root}`:'';
+ return `<section class="panel" style="grid-column:1/-1"><h3>Acesso com Google</h3><p>Contas @fmpsc.edu.br solicitam acesso no primeiro login e aguardam aprovação. O token de gravação continua nas Configurações do sistema.</p>${controls}<h4>Solicitações de acesso institucional</h4><p>Confirme sua conta Google aprovadora para consultar e decidir acessos. A conta principal é <strong>ti@fmpsc.edu.br</strong>.</p><button id="googleRequestsButton" class="btn btn-secondary" onclick="loadGoogleAccessRequests()">Consultar solicitações</button><div id="googleRequests" style="margin-top:14px" role="status" aria-live="polite">Clique para consultar os pedidos.</div>${principal?googleApproversMarkup():''}</section>`;
 }
-async function firebaseAdminClient(){
- if(!accessAdministrator())throw Error('Entre como Leandro, root ou administração Google para revisar acessos.');
+let firebaseApproverEmail='';
+async function firebaseIsApprover(client,user){
+ if(!firebaseIdentityAllowed(user)){firebaseApproverEmail='';return false}
+ const email=user.email.toLowerCase();
+ if(firebaseIsOwner(user)){firebaseApproverEmail=email;return true}
+ const snap=await firebaseTimed(client.getDocFromServer(client.doc(client.db,'accessApprovers',email)));
+ const allowed=snap.exists()&&snap.data().active===true&&snap.data().email===email;
+ firebaseApproverEmail=allowed?email:'';return allowed;
+}
+function googleAccessOwner(){return isLogged()&&readSession()?.identityProvider==='firebase'&&currentUsername().toLowerCase()===FMP_ACCESS_ADMIN}
+async function firebaseAdminClient(requireOwner=false){
+ if(!accessAdministrator())throw Error('Entre como Leandro, root ou uma conta aprovadora para revisar acessos.');
  const client=await firebaseAccessClient();let user=client.auth.currentUser;
- if(!firebaseIsOwner(user))user=await firebaseGooglePopup(client);
- if(!firebaseIsOwner(user))throw Error('Selecione a conta de administração ti@fmpsc.edu.br para revisar acessos.');
+ let allowed=requireOwner?firebaseIsOwner(user):await firebaseIsApprover(client,user);
+ if(!allowed){user=await firebaseGooglePopup(client);allowed=requireOwner?firebaseIsOwner(user):await firebaseIsApprover(client,user)}
+ if(!allowed)throw Error(requireOwner?'Somente ti@fmpsc.edu.br pode cadastrar ou remover aprovadores.':'Esta conta Google não tem permissão para aprovar acessos.');
  return client;
 }
+function googleApproversMarkup(){return `<h4>Contas que aprovam acessos</h4><p>A conta TI pode cadastrar outros aprovadores. Eles poderão aprovar, recusar e revogar acessos, mas não poderão adicionar novos aprovadores.</p><button class="btn btn-secondary" type="button" id="googleApproversToggle" aria-expanded="false" aria-controls="googleApproversPanel" onclick="toggleGoogleApprovers()">Gerenciar aprovadores</button><div id="googleApproversPanel" hidden style="margin-top:16px"><form onsubmit="saveGoogleApprover(event)"><label class="field" for="googleApproverEmail">E-mail institucional do aprovador<input id="googleApproverEmail" type="email" required autocomplete="email" placeholder="nome@fmpsc.edu.br"></label><button class="btn btn-primary" type="submit">Adicionar aprovador</button></form><p id="googleApproverStatus" role="status" aria-live="polite"></p><button class="btn btn-secondary" type="button" id="googleApproversRefresh" onclick="loadGoogleApprovers()">Atualizar lista de aprovadores</button><div id="googleApproverList" style="margin-top:12px"></div></div>`}
+async function toggleGoogleApprovers(){const panel=document.getElementById('googleApproversPanel'),button=document.getElementById('googleApproversToggle');panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await loadGoogleApprovers()}
+async function loadGoogleApprovers(){
+ const list=document.getElementById('googleApproverList'),note=document.getElementById('googleApproverStatus'),button=document.getElementById('googleApproversRefresh');if(button?.disabled)return;if(button)button.disabled=true;
+ try{note.textContent='Confirmando administração principal…';const client=await firebaseAdminClient(true),snap=await firebaseTimed(client.getDocsFromServer(client.collection(client.db,'accessApprovers')));
+ const rows=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>String(a.email).localeCompare(String(b.email)));
+ list.innerHTML=`<div class="user-item"><div><strong>ti@fmpsc.edu.br</strong><br><small>Administração principal · acesso permanente</small></div></div>`+rows.filter(r=>r.email!==FMP_ACCESS_ADMIN).map(r=>`<div class="user-item"><div><strong>${escapeHtml(r.email)}</strong><br><small>${r.active?'Aprovador ativo':'Permissão de aprovador removida'}</small></div><button type="button" class="btn ${r.active?'btn-danger':'btn-success'}" data-email="${escapeHtml(r.email)}" onclick="setGoogleApproverStatus(this,${r.active?'false':'true'})">${r.active?'Remover permissão':'Reativar aprovador'}</button></div>`).join('');
+ note.textContent='Lista atualizada. Remover a função de aprovador não exclui a conta nem os registros anteriores.';
+ }catch(e){note.textContent=firebaseErrorMessage(e)}finally{if(button&&document.body.contains(button))button.disabled=false}
+}
+async function writeGoogleApprover(client,email,active){
+ email=String(email||'').trim().toLowerCase();
+ if(!/^[^@\s/]+@fmpsc\.edu\.br$/.test(email))throw Error('Informe um e-mail @fmpsc.edu.br válido.');
+ if(email===FMP_ACCESS_ADMIN)throw Error('A conta TI já é a administração principal e não pode ser removida.');
+ if(!firebaseIsOwner(client.auth.currentUser))throw Error('Somente ti@fmpsc.edu.br pode gerenciar aprovadores.');
+ const ref=client.doc(client.db,'accessApprovers',email);
+ await firebaseTimed(client.runTransaction(client.db,async transaction=>{const snap=await transaction.get(ref);const changes={active,updatedAt:client.serverTimestamp(),updatedBy:client.auth.currentUser.email};if(snap.exists())transaction.update(ref,changes);else{if(!active)throw Error('Aprovador não encontrado.');transaction.set(ref,{email,createdAt:client.serverTimestamp(),...changes})}}));
+}
+async function saveGoogleApprover(event){
+ event.preventDefault();const note=document.getElementById('googleApproverStatus'),input=document.getElementById('googleApproverEmail'),button=event.submitter||event.target.querySelector('button[type="submit"]');if(button?.disabled)return;
+ const email=input.value.trim().toLowerCase();if(!/^[^@\s/]+@fmpsc\.edu\.br$/.test(email)){note.textContent='Informe um e-mail @fmpsc.edu.br válido.';return}
+ if(!confirm('Permitir que '+email+' entre no sistema e aprove, recuse ou revogue acessos de outras contas?'))return;
+ if(button)button.disabled=true;
+ try{const client=await firebaseAdminClient(true);await writeGoogleApprover(client,email,true);input.value='';toast('Conta aprovadora cadastrada.');await loadGoogleApprovers()}catch(e){note.textContent=firebaseErrorMessage(e)}finally{if(button&&document.body.contains(button))button.disabled=false}
+}
+async function setGoogleApproverStatus(button,active){
+ if(button.disabled)return;const email=button.dataset.email;
+ if(!confirm((active?'Reativar':'Remover')+' a permissão de aprovador de '+email+'?'))return;button.disabled=true;
+ try{const client=await firebaseAdminClient(true);await writeGoogleApprover(client,email,active);toast('Permissão de aprovador atualizada.');await loadGoogleApprovers()}catch(e){document.getElementById('googleApproverStatus').textContent=firebaseErrorMessage(e)}finally{if(document.body.contains(button))button.disabled=false}
+}
+
 async function saveGoogleAuthConfig(){
  const note=document.getElementById('googleConfigStatus');
- try{if(!accessAdministrator())throw Error('Somente a administração pode configurar o acesso.');
+ try{if(!localAccessAdministrator()&&!googleAccessOwner())throw Error('Somente a administração principal pode configurar o acesso.');
  const config={provider:'firebase',enabled:document.getElementById('cfgGoogleEnabled').checked,requireGoogle:document.getElementById('cfgGoogleRequired').checked};
  if(!config.enabled&&config.requireGoogle)throw Error('Ative o Google ou desmarque a exigência para os demais usuários.');
  await publishSystemSettings({googleAuth:config});state.settings.googleAuth=config;saveState();note.textContent='Configuração de acesso publicada.';
