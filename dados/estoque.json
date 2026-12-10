@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:41:43.584Z",
-    "updatedAt": "2026-12-10T13:41:43.584Z",
+    "lastSync": "2026-12-10T13:42:55.518Z",
+    "updatedAt": "2026-12-10T13:42:55.518Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2242,14 +2242,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 0,
-      "currentStock": 15,
+      "currentStock": 12,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "",
       "expirationDate": "",
       "createdAt": "2026-08-18",
-      "updatedAt": "2026-08-18"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "id_ut7n060dmsypgtb6",
@@ -8696,6 +8696,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:41:42.376Z"
+    },
+    {
+      "id": "id_izortgvcmxhlx8cf",
+      "materialId": "id_vdeirod2msyozv6j",
+      "type": "saida",
+      "date": "2026-12-03",
+      "quantity": 3,
+      "unitCost": 0,
+      "previousStock": 15,
+      "newStock": 12,
+      "effect": -3,
+      "sector": "Juarez",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:42:54.591Z"
     }
   ],
   "users": [],
