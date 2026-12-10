@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T12:57:48.888Z",
+  "updatedAt": "2026-12-10T13:00:56.075Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11557,6 +11557,15 @@
       "action": "Login Google realizado",
       "module": "Acesso",
       "details": "Acesso institucional aprovado"
+    },
+    {
+      "id": "6a9086c1-6ed8-4597-9095-650f6b7e3bf5",
+      "timestamp": "2026-12-10T13:00:55.624Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Valida integração com GitHub",
+      "module": "Configurações",
+      "details": "TI-FMPSC/agenda-fmp · token com gravação confirmada"
     }
   ]
 }
