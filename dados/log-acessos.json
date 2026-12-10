@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T13:50:13.843Z",
+  "updatedAt": "2026-12-10T13:52:50.924Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11611,6 +11611,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 7 · Água Sanitaria · quantidade 2 · saldo 22"
+    },
+    {
+      "id": "25d22985-b538-4652-adce-c5ab8b90f456",
+      "timestamp": "2026-12-10T13:52:50.176Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 137 · Sacos de Lixo · quantidade 1 · saldo 10"
     }
   ]
 }
