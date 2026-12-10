@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T13:43:20.857Z",
+  "updatedAt": "2026-12-10T13:43:43.459Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11575,6 +11575,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 11 · Amaciante de Roupas · quantidade 1 · saldo 38"
+    },
+    {
+      "id": "aea3c47e-f73b-4d86-a4f4-d65e70f62610",
+      "timestamp": "2026-12-10T13:43:42.642Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 44 · Desinfetante · quantidade 1 · saldo 30"
     }
   ]
 }
