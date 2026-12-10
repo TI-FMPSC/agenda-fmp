@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:45:37.651Z",
-    "updatedAt": "2026-12-10T13:45:37.651Z",
+    "lastSync": "2026-12-10T13:46:16.243Z",
+    "updatedAt": "2026-12-10T13:46:16.243Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2422,14 +2422,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 10,
-      "currentStock": 49,
+      "currentStock": 48,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "Marca: SEBOLD | Tamanho/apresentação: 500ML",
       "expirationDate": "",
       "createdAt": "2026-08-25",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "id_i2nytlb0mt8w4k4z",
@@ -8776,6 +8776,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:45:36.755Z"
+    },
+    {
+      "id": "id_mw9ubo42mxhm1j58",
+      "materialId": "id_z1c2yki0mt8vuw4x",
+      "type": "saida",
+      "date": "2026-12-04",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 49,
+      "newStock": 48,
+      "effect": -1,
+      "sector": "Luana",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:46:15.212Z"
     }
   ],
   "users": [],
