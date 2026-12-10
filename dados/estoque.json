@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:42:55.518Z",
-    "updatedAt": "2026-12-10T13:42:55.518Z",
+    "lastSync": "2026-12-10T13:43:20.468Z",
+    "updatedAt": "2026-12-10T13:43:20.468Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1648,14 +1648,14 @@
       "supplierId": "id_wov4w4vjmumnv5nq",
       "locationId": "id_yzs046h6mumnxqbj",
       "minStock": 20,
-      "currentStock": 39,
+      "currentStock": 38,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: Classic | Marca: SEBOLD | Tamanho/apresentação: 2 L | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-17"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_lim_014",
@@ -8712,6 +8712,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:42:54.591Z"
+    },
+    {
+      "id": "id_ppanfggcmxhlxrkf",
+      "materialId": "mat_lim_011",
+      "type": "saida",
+      "date": "2026-12-04",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 39,
+      "newStock": 38,
+      "effect": -1,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:43:19.503Z"
     }
   ],
   "users": [],
