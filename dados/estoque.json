@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-09T11:30:37.871Z",
-    "updatedAt": "2026-12-09T11:30:37.871Z",
+    "lastSync": "2026-12-10T13:03:10.668Z",
+    "updatedAt": "2026-12-10T13:03:10.668Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1342,14 +1342,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 5,
+      "currentStock": 1,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Marca: Cuts | Tamanho/apresentação: caixas pequenas",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-08-16"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_esc_060",
@@ -8600,6 +8600,22 @@
       "notes": "Lançamento automático do estoque inicial no cadastro.",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-09T11:30:36.812Z"
+    },
+    {
+      "id": "id_0nv6lhewmxhki471",
+      "materialId": "mat_esc_059",
+      "type": "ajuste",
+      "date": "2026-12-10",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 5,
+      "newStock": 1,
+      "effect": -4,
+      "sector": "",
+      "document": "",
+      "notes": "1 caixa. Não estão anotando as saídas.",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:03:09.757Z"
     }
   ],
   "users": [],
