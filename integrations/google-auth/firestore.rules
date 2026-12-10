@@ -5,27 +5,47 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.firebase.sign_in_provider == 'google.com'
-        && request.auth.token.email.matches('^[^@]+@fmpsc[.]edu[.]br$');
+        && request.auth.token.email.lower().matches('^[^@]+@fmpsc[.]edu[.]br$');
     }
-    function accessAdmin() {
-      return institutional() && request.auth.token.email == 'ti@fmpsc.edu.br';
+    function owner() {
+      return institutional() && request.auth.token.email.lower() == 'ti@fmpsc.edu.br';
+    }
+    function approver() {
+      return owner() || (institutional()
+        && exists(/databases/$(database)/documents/accessApprovers/$(request.auth.token.email.lower()))
+        && get(/databases/$(database)/documents/accessApprovers/$(request.auth.token.email.lower())).data.email == request.auth.token.email.lower()
+        && get(/databases/$(database)/documents/accessApprovers/$(request.auth.token.email.lower())).data.active == true);
+    }
+    match /accessApprovers/{email} {
+      allow get: if institutional() && (owner() || email == request.auth.token.email.lower());
+      allow list: if owner();
+      allow create: if owner() && email != 'ti@fmpsc.edu.br'
+        && email.matches('^[^@/]+@fmpsc[.]edu[.]br$') && email == email.lower()
+        && request.resource.data.keys().hasAll(['email', 'active', 'createdAt', 'updatedAt', 'updatedBy'])
+        && request.resource.data.keys().hasOnly(['email', 'active', 'createdAt', 'updatedAt', 'updatedBy'])
+        && request.resource.data.email == email && request.resource.data.active == true
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time
+        && request.resource.data.updatedBy == request.auth.token.email;
+      allow update: if owner() && email != 'ti@fmpsc.edu.br'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active', 'updatedAt', 'updatedBy'])
+        && request.resource.data.active is bool
+        && request.resource.data.updatedAt == request.time && request.resource.data.updatedBy == request.auth.token.email;
+      allow delete: if false;
     }
     match /accessRequests/{uid} {
-      allow get: if institutional() && (request.auth.uid == uid || accessAdmin());
-      allow list: if accessAdmin();
+      allow get: if institutional() && (request.auth.uid == uid || approver());
+      allow list: if approver();
       allow create: if institutional() && request.auth.uid == uid
         && request.resource.data.keys().hasAll(['name', 'email', 'status', 'createdAt'])
         && request.resource.data.keys().hasOnly(['name', 'email', 'status', 'createdAt'])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 160
         && request.resource.data.email == request.auth.token.email
-        && request.resource.data.status == 'pending'
-        && request.resource.data.createdAt == request.time;
-      allow update: if accessAdmin()
+        && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+      allow update: if approver()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedBy', 'reviewedAt'])
         && request.resource.data.status in ['approved', 'rejected', 'revoked']
-        && request.resource.data.reviewedBy == request.auth.token.email
-        && request.resource.data.reviewedAt == request.time;
+        && request.resource.data.reviewedBy == request.auth.token.email && request.resource.data.reviewedAt == request.time;
       allow delete: if false;
     }
     match /{document=**} { allow read, write: if false; }
