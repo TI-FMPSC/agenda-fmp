@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T14:05:27.838Z",
-    "updatedAt": "2026-12-10T14:05:27.838Z",
+    "lastSync": "2026-12-10T14:05:59.466Z",
+    "updatedAt": "2026-12-10T14:05:59.466Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1882,14 +1882,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 30,
-      "currentStock": 42,
+      "currentStock": 39,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Tamanho/apresentação: Pacote com 3 | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_lim_028",
@@ -8936,6 +8936,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T14:05:26.957Z"
+    },
+    {
+      "id": "id_wbiv6lnumxhmqw08",
+      "materialId": "mat_lim_027",
+      "type": "saida",
+      "date": "2026-12-08",
+      "quantity": 3,
+      "unitCost": 0,
+      "previousStock": 42,
+      "newStock": 39,
+      "effect": -3,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T14:05:58.280Z"
     }
   ],
   "users": [],
