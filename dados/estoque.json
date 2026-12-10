@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:46:16.243Z",
-    "updatedAt": "2026-12-10T13:46:16.243Z",
+    "lastSync": "2026-12-10T13:46:55.927Z",
+    "updatedAt": "2026-12-10T13:46:55.927Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2386,14 +2386,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 15,
-      "currentStock": 21,
+      "currentStock": 20,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "Especificação: tixan Ypê | Marca: X-MAX | Tamanho/apresentação: 400 GRAMAS | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-21",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "id_vf4h0b18mt8tpczd",
@@ -8792,6 +8792,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:46:15.212Z"
+    },
+    {
+      "id": "id_564g7osgmxhm2dsv",
+      "materialId": "id_dv1vx6wrmt30qxey",
+      "type": "saida",
+      "date": "2026-12-04",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 21,
+      "newStock": 20,
+      "effect": -1,
+      "sector": "Luana",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:46:54.943Z"
     }
   ],
   "users": [],
