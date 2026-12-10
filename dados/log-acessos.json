@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T13:52:50.924Z",
+  "updatedAt": "2026-12-10T14:03:01.221Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11620,6 +11620,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 137 · Sacos de Lixo · quantidade 1 · saldo 10"
+    },
+    {
+      "id": "e46e9b3a-8ac3-4a8e-95cd-60b62ee30ede",
+      "timestamp": "2026-12-10T14:02:56.428Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 45 · Detergente louça · quantidade 4 · saldo 72"
     }
   ]
 }
