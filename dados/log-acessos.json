@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T14:03:01.221Z",
+  "updatedAt": "2026-12-10T14:05:00.934Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11629,6 +11629,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 45 · Detergente louça · quantidade 4 · saldo 72"
+    },
+    {
+      "id": "8adc490b-125f-4a55-b315-94e239c9a6c6",
+      "timestamp": "2026-12-10T14:05:00.045Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 7 · Água Sanitaria · quantidade 2 · saldo 20"
     }
   ]
 }
