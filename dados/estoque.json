@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:03:10.668Z",
-    "updatedAt": "2026-12-10T13:03:10.668Z",
+    "lastSync": "2026-12-10T13:30:53.747Z",
+    "updatedAt": "2026-12-10T13:30:53.747Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1918,14 +1918,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 270,
-      "currentStock": 218,
+      "currentStock": 202,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "432 UNIDADES ROLÃO",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_lim_032",
@@ -8616,6 +8616,22 @@
       "notes": "1 caixa. Não estão anotando as saídas.",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:03:09.757Z"
+    },
+    {
+      "id": "id_1ozk6j0umxhlhrdz",
+      "materialId": "mat_lim_029",
+      "type": "saida",
+      "date": "2026-12-01",
+      "quantity": 16,
+      "unitCost": 0,
+      "previousStock": 218,
+      "newStock": 202,
+      "effect": -16,
+      "sector": "VIVI",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:30:52.775Z"
     }
   ],
   "users": [],
