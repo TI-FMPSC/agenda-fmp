@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:30:53.747Z",
-    "updatedAt": "2026-12-10T13:30:53.747Z",
+    "lastSync": "2026-12-10T13:31:26.461Z",
+    "updatedAt": "2026-12-10T13:31:26.461Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1936,14 +1936,14 @@
       "supplierId": "id_g6197bf2mwkln8zu",
       "locationId": "id_7t187xi9mumny3mz",
       "minStock": 200,
-      "currentStock": 597,
+      "currentStock": 589,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "50 CAIXAS COM  8 UNIDADES CADA. tOTAL DE FOLHAS POR CAIXA: 2MIL / TOTAL PEDIDO: 16000 FOLHAS",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_lim_033",
@@ -8632,6 +8632,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:30:52.775Z"
+    },
+    {
+      "id": "id_kk0gfiwsmxhlignr",
+      "materialId": "mat_lim_032",
+      "type": "saida",
+      "date": "2026-12-01",
+      "quantity": 8,
+      "unitCost": 0,
+      "previousStock": 597,
+      "newStock": 589,
+      "effect": -8,
+      "sector": "VIVI",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:31:25.527Z"
     }
   ],
   "users": [],
