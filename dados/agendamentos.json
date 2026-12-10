@@ -1,6 +1,6 @@
 {
   "version": 6,
-  "updatedAt": "2026-12-09T13:22:38.372Z",
+  "updatedAt": "2026-12-10T22:31:21.681Z",
   "settings": {
     "appName": "Agenda de Espaços FMP",
     "panelTitle": "Painel de Laboratórios e Espaços",
@@ -12627,6 +12627,21 @@
       "purpose": "PIBID",
       "startTime": "08:00",
       "endTime": "12:00",
+      "status": "confirmed",
+      "notes": "",
+      "date": "2026-12-12"
+    },
+    {
+      "id": "98a9ad67-2823-4f93-8bdf-52bb78f9b5ec",
+      "spaceCategory": "lab",
+      "resourceId": "lab5",
+      "featuredEvent": false,
+      "importantEvent": false,
+      "allDay": false,
+      "responsible": "Leonardo C. Chaves",
+      "purpose": "EMPRESA JÚNIOR",
+      "startTime": "09:00",
+      "endTime": "18:00",
       "status": "confirmed",
       "notes": "",
       "date": "2026-12-12"
