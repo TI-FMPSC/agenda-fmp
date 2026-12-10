@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T13:43:43.459Z",
+  "updatedAt": "2026-12-10T13:45:37.564Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11584,6 +11584,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 44 · Desinfetante · quantidade 1 · saldo 30"
+    },
+    {
+      "id": "be60cc5e-84e9-4161-8093-80e25fc2c2b9",
+      "timestamp": "2026-12-10T13:45:36.925Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 10 · Alcool Etílico Hidratado 92,8% · quantidade 2 · saldo 54"
     }
   ]
 }
