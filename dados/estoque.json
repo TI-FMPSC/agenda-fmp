@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T14:05:59.466Z",
-    "updatedAt": "2026-12-10T14:05:59.466Z",
+    "lastSync": "2026-12-10T14:06:40.755Z",
+    "updatedAt": "2026-12-10T14:06:40.755Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1954,14 +1954,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 47,
+      "currentStock": 43,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 30 ML | Marca: SEBOLD | Tamanho/apresentação: UNIDADE | Observações: atualizado 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_man_002",
@@ -8952,6 +8952,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T14:05:58.280Z"
+    },
+    {
+      "id": "id_je25cnplmxhmrs40",
+      "materialId": "mat_lim_033",
+      "type": "saida",
+      "date": "2026-12-08",
+      "quantity": 4,
+      "unitCost": 0,
+      "previousStock": 47,
+      "newStock": 43,
+      "effect": -4,
+      "sector": "Mari",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T14:06:39.888Z"
     }
   ],
   "users": [],
