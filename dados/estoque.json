@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:52:50.963Z",
-    "updatedAt": "2026-12-10T13:52:50.963Z",
+    "lastSync": "2026-12-10T13:53:34.937Z",
+    "updatedAt": "2026-12-10T13:53:34.937Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -1720,14 +1720,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 29,
+      "currentStock": 28,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Especificação: 30 litros | Tamanho/apresentação: 10 UNIDADES CADA | Observações: atualizado em 14/08",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-11-16"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_lim_018",
@@ -8872,6 +8872,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:52:50.011Z"
+    },
+    {
+      "id": "id_8jll912kmxhmaxnb",
+      "materialId": "mat_lim_017",
+      "type": "saida",
+      "date": "2026-11-11",
+      "quantity": 1,
+      "unitCost": 0,
+      "previousStock": 29,
+      "newStock": 28,
+      "effect": -1,
+      "sector": "Luana",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:53:33.911Z"
     }
   ],
   "users": [],
