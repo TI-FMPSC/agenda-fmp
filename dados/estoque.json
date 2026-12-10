@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T13:50:13.682Z",
-    "updatedAt": "2026-12-10T13:50:13.682Z",
+    "lastSync": "2026-12-10T13:52:00.277Z",
+    "updatedAt": "2026-12-10T13:52:00.277Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2332,14 +2332,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": 30,
-      "currentStock": 78,
+      "currentStock": 76,
       "avgCost": 0,
       "status": "active",
       "barcode": "",
       "description": "500ml VARIADOS AROMAS",
       "expirationDate": "",
       "createdAt": "2026-08-21",
-      "updatedAt": "2026-11-30"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "id_cp2jzwyimt2xynql",
@@ -8840,6 +8840,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T13:50:12.754Z"
+    },
+    {
+      "id": "id_exwpqjtnmxhm8wkj",
+      "materialId": "id_j7xrtpr8mt2xuehl",
+      "type": "saida",
+      "date": "2026-11-11",
+      "quantity": 2,
+      "unitCost": 0,
+      "previousStock": 78,
+      "newStock": 76,
+      "effect": -2,
+      "sector": "Luana",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T13:51:59.203Z"
     }
   ],
   "users": [],
