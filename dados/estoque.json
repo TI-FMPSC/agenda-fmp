@@ -3,8 +3,8 @@
   "settings": {
     "appName": "ESTOQUE FMP",
     "logo": "",
-    "lastSync": "2026-12-10T14:07:27.201Z",
-    "updatedAt": "2026-12-10T14:07:27.201Z",
+    "lastSync": "2026-12-10T14:07:55.873Z",
+    "updatedAt": "2026-12-10T14:07:55.873Z",
     "integratedWith": "Sistema integrado FMP",
     "dataStorage": "dados/estoque.json",
     "modules": [
@@ -2116,14 +2116,14 @@
       "supplierId": "",
       "locationId": "",
       "minStock": "",
-      "currentStock": 29,
+      "currentStock": 25,
       "avgCost": "",
       "status": "active",
       "barcode": "",
       "description": "Tamanho/apresentação: unidade",
       "expirationDate": "",
       "createdAt": "2026-08-16",
-      "updatedAt": "2026-10-07"
+      "updatedAt": "2026-12-10"
     },
     {
       "id": "mat_man_012",
@@ -8984,6 +8984,22 @@
       "notes": "",
       "createdBy": "amanda.franca@fmpsc.edu.br",
       "createdAt": "2026-12-10T14:07:26.199Z"
+    },
+    {
+      "id": "id_23b1zko0mxhmtdwu",
+      "materialId": "mat_man_011",
+      "type": "saida",
+      "date": "2026-12-08",
+      "quantity": 4,
+      "unitCost": 0,
+      "previousStock": 29,
+      "newStock": 25,
+      "effect": -4,
+      "sector": "Juarez",
+      "document": "",
+      "notes": "",
+      "createdBy": "amanda.franca@fmpsc.edu.br",
+      "createdAt": "2026-12-10T14:07:54.798Z"
     }
   ],
   "users": [],
