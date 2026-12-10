@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T14:05:00.934Z",
+  "updatedAt": "2026-12-10T14:09:08.969Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11638,6 +11638,15 @@
       "action": "Movimentação de estoque",
       "module": "Estoque FMP",
       "details": "Saída · 7 · Água Sanitaria · quantidade 2 · saldo 20"
+    },
+    {
+      "id": "359297cb-53fd-47e9-a810-647703e59140",
+      "timestamp": "2026-12-10T14:09:08.378Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Movimentação de estoque",
+      "module": "Estoque FMP",
+      "details": "Saída · 66 · Folhas A4 Padrão · quantidade 2 · saldo 3"
     }
   ]
 }
