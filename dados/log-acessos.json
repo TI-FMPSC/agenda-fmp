@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-10T22:33:59.980Z",
+  "updatedAt": "2026-12-11T10:41:29.677Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11674,6 +11674,15 @@
       "action": "Cria agendamento",
       "module": "Agendamentos",
       "details": "CONFRATERNIZAÇÃO EMPRESA JUNIOR · Leonardo C. Chaves · 2026-12-12 · 09:00–18:00 · Sala 16"
+    },
+    {
+      "id": "ba358e1d-ae53-4d2a-aee8-31850651c58a",
+      "timestamp": "2026-12-11T10:41:28.912Z",
+      "username": "amanda.franca@fmpsc.edu.br",
+      "name": "Amanda França",
+      "action": "Valida integração com GitHub",
+      "module": "Configurações",
+      "details": "TI-FMPSC/agenda-fmp · token com gravação confirmada"
     }
   ]
 }
