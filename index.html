@@ -871,11 +871,11 @@ function normalizeUsers(users){
  if(!out.some(u=>u.username.toLowerCase()==='admin'))out.unshift(defaultUsers()[0]);
  return out.length?out:defaultUsers();
 }
-function defaultState(){return {settings:{appName:'Sistema integrado FMP',panelTitle:'Painel de Laboratórios e Espaços',classroomPanelTitle:'Painel de Salas de Aula',logo:'',publicRefreshSeconds:60,github:{owner:'TI-FMPSC',repo:'agenda-fmp',branch:'main',path:'dados/agendamentos.json',gradePath:'dados/grade-salas.json',usersPath:'dados/usuarios.json',stockPath:'dados/estoque.json',vehiclePath:'dados/carros.json',logPath:'dados/log-acessos.json'}},resources:structuredClone(defaultResources),users:defaultUsers(),bookings:[],vehicles:[],classSchedule:buildDefaultClassSchedule(),roomAssignments:defaultRoomAssignments(),auditLogs:[],meta:{updatedAt:null}}}
+function defaultState(){return {settings:{appName:'Sistema integrado FMP',panelTitle:'Painel de Laboratórios e Espaços',classroomPanelTitle:'Painel de Salas de Aula',logo:'',publicRefreshSeconds:60,github:{owner:'TI-FMPSC',repo:'agenda-fmp',branch:'main',path:'dados/agendamentos.json',gradePath:'dados/grade-salas.json',usersPath:'dados/usuarios.json',stockPath:'dados/estoque.json',vehiclePath:'dados/carros.json',logPath:'dados/log-acessos.json'}},resources:structuredClone(defaultResources),users:defaultUsers(),bookings:[],vehicles:[],classSchedule:[],roomAssignments:defaultRoomAssignments(),auditLogs:[],meta:{updatedAt:null}}}
 function normalizeSpaceName(name=''){return String(name).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,70)||'espaco'}
 function makeCustomResourceId(name){return 'custom:'+normalizeSpaceName(name)}
 function migrateStateData(data){const d=data||{};const oldVolante=(Array.isArray(d.resources)?d.resources:[]).find(r=>r.id==='volante');d.resources=(Array.isArray(d.resources)?d.resources:structuredClone(defaultResources)).filter(r=>r.id!=='volante');d.bookings=(Array.isArray(d.bookings)?d.bookings:[]).map(b=>{if(b.resourceId==='volante'){const name=(b.customSpaceName||oldVolante?.name||'Sala Volante').trim();return {...b,resourceId:makeCustomResourceId(name),customSpaceName:name}}return b});d.users=normalizeUsers(d.users);return d}
-function loadState(){try{const saved=migrateStateData(JSON.parse(localStorage.getItem(DB_KEY)));return saved?{...defaultState(),...saved,settings:{...defaultState().settings,...(saved.settings||{}),github:{...defaultState().settings.github,...(saved.settings?.github||{})}},resources:Array.isArray(saved.resources)&&saved.resources.length?saved.resources.filter(r=>r.id!=='volante'):structuredClone(defaultResources),bookings:Array.isArray(saved.bookings)?saved.bookings:[],vehicles:Array.isArray(saved.vehicles)?saved.vehicles:[],classSchedule:Array.isArray(saved.classSchedule)&&saved.classSchedule.length?saved.classSchedule:buildDefaultClassSchedule(),roomAssignments:{...defaultRoomAssignments(),...(saved.roomAssignments||{})},users:normalizeUsers(saved.users),auditLogs:Array.isArray(saved.auditLogs)?saved.auditLogs:[]}:defaultState()}catch{return defaultState()}}
+function loadState(){try{const saved=migrateStateData(JSON.parse(localStorage.getItem(DB_KEY)));return saved?{...defaultState(),...saved,settings:{...defaultState().settings,...(saved.settings||{}),github:{...defaultState().settings.github,...(saved.settings?.github||{})}},resources:Array.isArray(saved.resources)&&saved.resources.length?saved.resources.filter(r=>r.id!=='volante'):structuredClone(defaultResources),bookings:Array.isArray(saved.bookings)?saved.bookings:[],vehicles:Array.isArray(saved.vehicles)?saved.vehicles:[],classSchedule:Array.isArray(saved.classSchedule)?saved.classSchedule:[],roomAssignments:{...defaultRoomAssignments(),...(saved.roomAssignments||{})},users:normalizeUsers(saved.users),auditLogs:Array.isArray(saved.auditLogs)?saved.auditLogs:[]}:defaultState()}catch{return defaultState()}}
 function saveState(){localStorage.setItem(DB_KEY,JSON.stringify(state));}
 function githubToken(){return localStorage.getItem(GH_TOKEN_KEY)||''}
 function loadAdminSection(){const valid=['agenda','list','rooms','stock','vehicles','loans','logs','settings'];const saved=localStorage.getItem(ADMIN_SECTION_KEY)||'agenda';return valid.includes(saved)?saved:'agenda'}
@@ -1779,7 +1779,7 @@ function sharedPayload(){
  return {version:6,updatedAt:new Date().toISOString(),settings:publicSettings,resources:state.resources.filter(r=>r.id!=='volante'),bookings:[...state.bookings].sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime))};
 }
 function gradePayload(){
- return {version:1,updatedAt:new Date().toISOString(),semester:SEMESTER_2026_2,classSchedule:state.classSchedule||buildDefaultClassSchedule(),roomAssignments:{...defaultRoomAssignments(),...(state.roomAssignments||{})}};
+ return {version:1,updatedAt:new Date().toISOString(),semester:SEMESTER_2026_2,classSchedule:state.classSchedule||[],roomAssignments:{...defaultRoomAssignments(),...(state.roomAssignments||{})}};
 }
 function usersPayload(){
  return {version:1,updatedAt:new Date().toISOString(),users:state.users.map(u=>({id:u.id,name:u.name,username:u.username,passwordHash:u.passwordHash,role:u.role||'Administrador',active:u.active!==false}))};
@@ -1796,13 +1796,13 @@ function mergeRemoteData(d){
  if(!d||!Array.isArray(d.resources)||!Array.isArray(d.bookings))throw new Error('JSON de agendamentos possui estrutura inválida.');
  d=migrateStateData(d);state.resources=d.resources.filter(r=>r.id!=='volante');state.bookings=d.bookings;
  // Compatibilidade com versões antigas que guardavam a grade no mesmo JSON.
- if(Array.isArray(d.classSchedule)&&d.classSchedule.length)state.classSchedule=d.classSchedule;
+ if(Array.isArray(d.classSchedule))state.classSchedule=d.classSchedule;
  if(d.roomAssignments&&typeof d.roomAssignments==='object')state.roomAssignments={...defaultRoomAssignments(),...d.roomAssignments};
  state.settings={...state.settings,...(d.settings||{}),github:state.settings.github};state.meta={...(state.meta||{}),updatedAt:d.updatedAt||new Date().toISOString()};saveState();
 }
 function mergeGradeData(d){
  if(!d||!Array.isArray(d.classSchedule)||!d.roomAssignments||typeof d.roomAssignments!=='object')throw new Error('grade-salas.json possui estrutura inválida.');
- state.classSchedule=d.classSchedule.length?d.classSchedule:buildDefaultClassSchedule();state.roomAssignments={...defaultRoomAssignments(),...d.roomAssignments};saveState();
+ state.classSchedule=d.classSchedule;state.roomAssignments={...defaultRoomAssignments(),...d.roomAssignments};saveState();
 }
 function mergeUsersData(d){if(!d||!Array.isArray(d.users))throw new Error('usuarios.json possui estrutura inválida.');state.users=normalizeUsers(d.users);saveState()}
 async function fetchGithubFile(path,useToken=false,observe=true){
