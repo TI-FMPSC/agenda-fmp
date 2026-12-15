@@ -1174,6 +1174,22 @@ async function login(e){
 }
 async function logout(){const username=currentUsername();const audit=recordAuditLog('Logout realizado','Acesso','Saída da área administrativa',username);clearSession();await firebaseClearAuth().catch(()=>{});await audit;navigatePage('#login')}
 
+function loanPersonKey(value){return String(value||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toLowerCase()}
+function loanPendingForPerson(rows,person,today=localISO(new Date())){
+ const key=loanPersonKey(person);if(!key)return [];
+ return (rows||[]).filter(row=>!row.returned&&loanPersonKey(row.person)===key&&/^\d{4}-\d{2}-\d{2}/.test(String(row.at||''))&&String(row.at).slice(0,10)<today);
+}
+function loanPendingMessage(person,count){return 'Não é possível registrar um novo empréstimo para '+person+': existe '+count+' empréstimo(s) de dia(s) anterior(es) ainda não devolvido(s). É preciso regularizar a devolução com o administrativo para realizar novos empréstimos.'}
+function updateLoanPendingWarning(rows=loanRows){
+ const input=document.querySelector('#loanForm input[name="person"]'),warning=document.getElementById('loanPendingWarning');if(!input||!warning)return;
+ const pending=loanPendingForPerson(rows,input.value);warning.hidden=!pending.length;
+ warning.textContent=pending.length?loanPendingMessage(input.value.trim(),pending.length):'';
+}
+function assertLoanPersonCanBorrow(doc,person,today=localISO(new Date())){
+ const pending=loanPendingForPerson(doc.rows,person,today);if(!pending.length)return;
+ const error=Error(loanPendingMessage(person,pending.length));error.code='loan-pending';error.loanDocument=doc;throw error;
+}
+
 const loanCatalog=['Notebook','Mouse','Caixa de som','Microfone','Controle de ar-condicionado','Tesoura','Fita crepe','Durex','Extensão'];
 let loanBusy=false,loanRows=null,loanIdle=Promise.resolve(),loanSubmitting=false;
 function loanActive(){return isLogged()&&adminSection==='loans'&&!!document.getElementById('loanPanel')}
@@ -1198,12 +1214,12 @@ function goToLoanRegistration(){const target=document.getElementById("loanRegist
 function renderLoans(){
  if(!isLogged())return;
  document.getElementById('adminContent').innerHTML=`<section id="loanPanel"> <div class="panel"><div class="toolbar" style="align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Ocupação agora</h2><button class="btn btn-primary" type="button" onclick="goToLoanRegistration()">REGISTRAR EMPRÉSTIMO</button></div><div id="loanSpaces" class="classroom-page"></div></div><div class="panel" id="loanRegistration" style="scroll-margin-top:24px"><h2>Registrar empréstimo</h2><form id="loanForm" onsubmit="loanSubmit(event)" class="form-grid">
- <label class="field">Professor ou funcionário<input name="person" required maxlength="120" list="loanPeople"></label><datalist id="loanPeople"></datalist>
+ <label class="field">Professor ou funcionário<input name="person" required maxlength="120" list="loanPeople" oninput="updateLoanPendingWarning()"></label><datalist id="loanPeople"></datalist>
  <label class="field">Material ou chave<input name="item" required maxlength="100" list="loanItems" oninput="updateLoanPlaceOptions()" placeholder="Selecione ou digite"></label><datalist id="loanItems"></datalist><small style="grid-column:1/-1;color:var(--muted)">Chaves: somente laboratórios e auditório. As salas de aula ficam abertas.</small>
  <label class="field">Quantidade<input name="qty" type="number" min="1" max="999" step="1" required value="1"></label>
  <label class="field">Patrimônios (opcional)<input name="assets" maxlength="1500" placeholder="Ex.: 1025, 1031"></label>
  <label class="field">Local (opcional)<input name="room" list="loanPlaces" maxlength="90" placeholder="Sem sala vinculada"></label><datalist id="loanPlaces"></datalist>
- <div class="field"><button class="btn btn-primary" type="submit">Registrar retirada</button></div></form><p id="loanNote" role="status"></p></div>
+ <div id="loanPendingWarning" class="login-error" style="grid-column:1/-1" role="alert" aria-live="polite" hidden></div><div class="field"><button class="btn btn-primary" type="submit">Registrar retirada</button></div></form><p id="loanNote" role="status"></p></div>
  <div class="panel"><h2>Materiais em circulação</h2><div id="loanOpen"></div></div>
 
  <details class="panel"><summary>Histórico de devoluções</summary><p>Consulte as devoluções agrupadas por funcionário, de todas as datas.</p><div class="form-grid"><label class="field">Buscar funcionário<input id="loanHistoryEmployee" type="search" list="loanHistoryEmployees" placeholder="Ex.: Leandro Pickler" oninput="renderLoanHistory()"></label><datalist id="loanHistoryEmployees"></datalist><label class="field">Filtrar materiais e detalhes (opcional)<input id="loanHistorySearch" type="search" placeholder="Material, patrimônio, data ou quem recebeu" oninput="renderLoanHistory()"></label></div><div id="loanClosed"></div></details></section>`;
@@ -1293,7 +1309,7 @@ function loanPaint(){
  const fmt=t=>t.slice(8,10)+'/'+t.slice(5,7)+'/'+t.slice(0,4)+' às '+t.slice(11,16);
  return `<article class="loan-row${late?' loan-late':''}"><b>${late?'Pendência · ':''}${esc(r.person)}</b> — ${esc(r.qty)} × ${esc(r.item)}<br>${esc(r.room||'Sem sala vinculada')}${r.assets?.length?' · Patrimônio: '+esc(r.assets.join(', ')):''}<br><small>Retirada: ${esc(fmt(r.at))} · ${esc(r.by)}</small>${r.returned?'<br><small>Devolvido em '+esc(fmt(r.returned))+' · Recebido por '+esc(r.receiver)+'</small>':'<br><button class="btn btn-secondary" data-return="'+esc(r.id)+'">Registrar devolução</button>'}</article>`}
  document.getElementById('loanOpen').innerHTML=loanRows===null?'Aguardando leitura dos empréstimos.':open.map(card).join('')||'Nenhum empréstimo em aberto.';
- renderLoanHistory();
+ renderLoanHistory();updateLoanPendingWarning();
  document.getElementById('loanPanel').onclick=e=>{const id=e.target.closest('[data-return]')?.dataset.return;if(!id||!loanActive())return;const r=loanRows.find(x=>x.id===id);if(loanBusy){toast('Sincronizando. Aguarde um instante e tente novamente.');return}if(r&&confirm('Confirmar o recebimento de '+r.qty+' × '+r.item+' de '+r.person+'?'))loanRefresh(doc=>{const row=doc.rows.find(x=>x.id===id);if(!row||row.returned)throw Error('Devolução já registrada. Sincronize o painel.');row.returned=loanStamp();row.receiver=currentUsername()})};
 }
 function loanAuto(doc,now){
@@ -1301,7 +1317,8 @@ function loanAuto(doc,now){
  const done=new Set([...doc.rows.flatMap(r=>r.bookings||[]),...(doc.ignoredBookingIds||[])]);let changed=false;
  for(const b of [...state.bookings].sort((a,b)=>(a.date+a.startTime).localeCompare(b.date+b.startTime))){
  const at=b.date+'T'+b.startTime+':00',room=labs.get(b.resourceId),person=(b.responsible||'').trim();
- if(!room||!person||!b.id||b.status!=='confirmed'||isFeaturedEvent(b)||b.date<doc.start||at>limit||done.has(b.id))continue;
+ if(!room||!person||!b.id||b.status!=='confirmed'||isFeaturedEvent(b)||b.date<doc.start||(doc.resetAt&&at<=doc.resetAt)||at>limit||done.has(b.id))continue;
+ if(loanPendingForPerson(doc.rows,person,localISO(now)).length){doc.ignoredBookingIds=[...new Set([...(doc.ignoredBookingIds||[]),b.id])];done.add(b.id);changed=true;continue;}
  const item='Chave · '+room;
  let r=doc.rows.find(r=>r.item===item&&r.person.toLowerCase()===person.toLowerCase()&&r.at.slice(0,10)===b.date&&(!r.returned||r.returned>=at));
  if(!r){r={id:'key:'+b.id,person,item,qty:1,at,room,assets:[],by:'Agenda do espaço'};doc.rows.push(r)}
@@ -1340,7 +1357,7 @@ async function loanRefresh(change=null){
  }
  if(!active())return false;noteSyncVersion('dados/emprestimos.json',doc);loanRows=doc.rows;syncWarnings.delete('loans');updateSyncButton();loanPaint();note((change?'Registro salvo. ':'')+'Atualizado às '+new Date().toLocaleTimeString('pt-BR'));return true;
  }
- }catch(e){if(!active())return false;const msg=(change?'Gravação não confirmada: ':'Falha na sincronização: ')+e.message;syncWarnings.set('loans',msg);updateSyncButton();note(msg);if(change&&active())toast(msg);return false}finally{loanBusy=false;unlock();if(!active()&&loanActive())setTimeout(()=>loanRefresh(),0)}
+ }catch(e){if(!active())return false;if(e.code==='loan-pending'){loanRows=e.loanDocument.rows;noteSyncVersion('dados/emprestimos.json',e.loanDocument);syncWarnings.delete('loans');updateSyncButton();loanPaint();note(e.message);updateLoanPendingWarning();toast(e.message);return false}const msg=(change?'Gravação não confirmada: ':'Falha na sincronização: ')+e.message;syncWarnings.set('loans',msg);updateSyncButton();note(msg);if(change&&active())toast(msg);return false}finally{loanBusy=false;unlock();if(!active()&&loanActive())setTimeout(()=>loanRefresh(),0)}
 }
 async function loanSubmit(event){
  event.preventDefault();if(!loanActive()||loanSubmitting)return;const form=event.target,d=new FormData(form),get=k=>String(d.get(k)||'').trim();
@@ -1350,7 +1367,7 @@ async function loanSubmit(event){
  const btn=form.querySelector('button[type=submit]'),note=document.getElementById('loanNote');loanSubmitting=true;btn.disabled=true;btn.textContent='Registrando…';
  try{if(loanBusy){note.textContent='Aguardando a sincronização para registrar a retirada…';await loanIdle}
  if(!form.isConnected||!loanActive())return;
- if(await loanRefresh(doc=>{if(doc.rows.some(x=>!x.returned&&x.assets?.some(a=>r.assets.some(b=>b.toLowerCase()===a.toLowerCase()))))throw Error('Um dos patrimônios já está emprestado.');doc.rows.push(r)})){form.reset();mirrorDate=null;loanPaint();toast('Retirada registrada: '+r.qty+' × '+r.item+' para '+r.person+'.')}
+ if(await loanRefresh(doc=>{assertLoanPersonCanBorrow(doc,r.person);if(doc.rows.some(x=>!x.returned&&x.assets?.some(a=>r.assets.some(b=>b.toLowerCase()===a.toLowerCase()))))throw Error('Um dos patrimônios já está emprestado.');doc.rows.push(r)})){form.reset();mirrorDate=null;loanPaint();toast('Retirada registrada: '+r.qty+' × '+r.item+' para '+r.person+'.')}
  }finally{loanSubmitting=false;btn.disabled=false;btn.textContent='Registrar retirada'}
 }
 setInterval(()=>{if(loanActive()){loanPaint();loanRefresh()}},60000);
