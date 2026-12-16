@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T17:12:36.711Z",
+  "updatedAt": "2026-12-16T17:12:40.717Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11743,6 +11743,15 @@
       "timestamp": "2026-12-16T17:12:36.047Z",
       "username": "ti@fmpsc.edu.br",
       "name": "Tecnologia Da Informação",
+      "action": "Logout realizado",
+      "module": "Acesso",
+      "details": "Saída da área administrativa"
+    },
+    {
+      "id": "eb1f9b98-ff2f-48c2-8f3b-ee5f0088b01d",
+      "timestamp": "2026-12-16T17:12:39.759Z",
+      "username": "não autenticado",
+      "name": "não autenticado",
       "action": "Logout realizado",
       "module": "Acesso",
       "details": "Saída da área administrativa"
