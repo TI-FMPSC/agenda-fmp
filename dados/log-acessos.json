@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-16T18:52:46.527Z",
+  "updatedAt": "2026-12-16T18:52:52.159Z",
   "logs": [
     {
       "id": "3896c0bd-232c-4e63-854e-b74857c46612",
@@ -11766,10 +11766,10 @@
       "details": "Acesso institucional aprovado"
     },
     {
-      "id": "16f546ca-a306-4f9d-aa86-99f921c9a8fa",
-      "timestamp": "2026-12-16T18:52:43.983Z",
-      "username": "ti@fmpsc.edu.br",
-      "name": "Tecnologia Da Informação",
+      "id": "d8e07b35-d8e4-4e3f-82b6-f1737c037ac0",
+      "timestamp": "2026-12-16T18:52:48.881Z",
+      "username": "não autenticado",
+      "name": "não autenticado",
       "action": "Logout realizado",
       "module": "Acesso",
       "details": "Saída da área administrativa"
